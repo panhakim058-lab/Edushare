@@ -126,11 +126,13 @@ h1, h2, h3 { font-family: var(--serif); }
 .creator .avatar { width: 21px; height: 21px; flex-basis: 21px; font-size: 8px; }
 .creator span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-meta { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.card-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.card-actions { display: flex; align-items: center; gap: 7px; margin-top: 12px; }
 .card-actions .play-card { flex: 1; border: 0; border-radius: 6px; padding: 8px; color: #fff; background: #28745f; font-size: 10px; font-weight: 700; }
 .card-actions .play-card:hover { background: #175b4b; }
-.save-button { border: 1px solid #e5ebe8; background: white; border-radius: 6px; width: 31px; height: 31px; color: #8c9a94; font-size: 15px; }
+.share-button, .save-button { border: 1px solid #e5ebe8; background: white; border-radius: 6px; width: 31px; height: 31px; color: #72847b; font-size: 15px; flex: 0 0 31px; }
+.share-button:hover { color: var(--green); border-color: #a6c7b8; background: #f5faf6; }
 .save-button.saved { color: #dc8c6a; border-color: #f1d2c6; background: #fff8f4; }
+.shared-quiz-copy { margin: 13px 0; color: #7d8984; font-size: 12px; line-height: 1.6; }
 .page-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; }
 .page-title-row h1 { font-size: 29px; letter-spacing: -1.1px; margin: 7px 0 5px; }
 .page-title-row p { color: #8a969e; margin: 0; font-size: 12px; }

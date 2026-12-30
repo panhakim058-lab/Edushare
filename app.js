@@ -51,6 +51,118 @@ function escapeHTML(value) {
 function allQuizzes() { return [...state.quizzes, ...starterQuizzes]; }
 function allStories() { return [...state.stories, ...starterStories]; }
 function getQuiz(id) { return allQuizzes().find(quiz => quiz.id === id); }
+function encodeQuiz(quiz) {
+  const bytes = new TextEncoder().encode(JSON.stringify(quiz));
+  let binary = "";
+  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function decodeQuiz(encoded) {
+  if (!encoded || encoded.length > 24000) throw new Error("This quiz link is too large or invalid.");
+  const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+  const quiz = JSON.parse(new TextDecoder().decode(bytes));
+  const validTypes = ["multiple-choice", "true-false", "multi-select", "short-answer"];
+  const validQuestion = question => {
+    if (!question || typeof question.prompt !== "string" || !question.prompt.trim() || question.prompt.length > 180) return false;
+    const type = question.type || "multiple-choice";
+    if (!validTypes.includes(type)) return false;
+    if (type === "true-false") return question.answer === 0 || question.answer === 1;
+    if (type === "short-answer") return typeof question.answerText === "string" && question.answerText.trim().length > 0 && question.answerText.length <= 100;
+    if (!Array.isArray(question.options) || question.options.length < 2 || question.options.length > 8 || question.options.some(option => typeof option !== "string" || !option.trim() || option.length > 100)) return false;
+    if (type === "multi-select") return Array.isArray(question.answer) && question.answer.length > 0 &&
+      new Set(question.answer).size === question.answer.length &&
+      question.answer.every(answer => Number.isInteger(answer) && answer >= 0 && answer < question.options.length);
+    return Number.isInteger(question.answer) && question.answer >= 0 && question.answer < question.options.length;
+  };
+  if (!quiz || typeof quiz.title !== "string" || !quiz.title.trim() || quiz.title.length > 70 ||
+      typeof quiz.subject !== "string" || quiz.subject.length > 40 ||
+      !["Easy", "Medium", "Hard"].includes(quiz.difficulty) ||
+      !Array.isArray(quiz.questions) || quiz.questions.length < 1 || quiz.questions.length > 100 ||
+      !quiz.questions.every(validQuestion)) {
+    throw new Error("This shared quiz link doesn't contain a valid quiz.");
+  }
+  return {
+    id: `shared-${String(quiz.id || "quiz").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80)}`,
+    title: quiz.title.trim(),
+    subject: quiz.subject,
+    difficulty: quiz.difficulty,
+    author: typeof quiz.author === "string" && quiz.author.trim() ? quiz.author.slice(0, 50) : "A learner",
+    initials: typeof quiz.initials === "string" ? quiz.initials.slice(0, 3) : "L",
+    plays: 0,
+    description: typeof quiz.description === "string" ? quiz.description.slice(0, 180) : "",
+    questions: quiz.questions.map(question => ({ ...question, type: question.type || "multiple-choice" }))
+  };
+}
+function removeShareHash() {
+  history.replaceState(null, "", `${location.pathname}${location.search}`);
+}
+function openSharedQuiz(quiz) {
+  openModal(`<div class="modal-header"><div><div class="eyebrow">A QUIZ WAS SHARED WITH YOU</div><h2>${escapeHTML(quiz.title)}</h2><p>By ${escapeHTML(quiz.author)} · ${escapeHTML(quiz.subject)} · ${quiz.questions.length} questions</p></div><button class="close-modal" aria-label="Close">×</button></div><div class="card-top" style="justify-content:flex-start"><span class="difficulty ${difficultyClass(quiz.difficulty)}">${escapeHTML(quiz.difficulty)}</span></div><p class="shared-quiz-copy">${escapeHTML(quiz.description || "Open this quiz and see what you know.")}</p><div class="modal-footer"><button class="button button-secondary close-modal">Maybe later</button><button class="button button-primary" id="play-shared-quiz">Play quiz →</button></div>`);
+  document.querySelector("#play-shared-quiz").addEventListener("click", () => {
+    closeModal();
+    startQuiz(quiz.id);
+  });
+}
+function importQuizFromShareLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const encoded = params.get("quiz");
+  if (!encoded) return;
+  removeShareHash();
+  try {
+    const quiz = decodeQuiz(encoded);
+    const existingQuiz = state.quizzes.find(item => item.id === quiz.id);
+    if (existingQuiz) Object.assign(existingQuiz, quiz);
+    else state.quizzes.unshift(quiz);
+    persist();
+    activePage = "library";
+    libraryFilter = "All quizzes";
+    renderPage();
+    openSharedQuiz(quiz);
+  } catch (error) {
+    console.error("Could not open shared Edushare quiz.", error);
+    showToast(error instanceof Error ? error.message : "This shared quiz link is invalid.");
+  }
+}
+async function shareQuiz(id) {
+  const quiz = getQuiz(id);
+  if (!quiz) { showToast("This quiz could not be found."); return; }
+  let url;
+  try {
+    const encoded = encodeQuiz(quiz);
+    if (encoded.length > 24000) {
+      showToast("This quiz is too large to share as a link. Try sharing a shorter quiz.");
+      return;
+    }
+    url = `${location.origin}${location.pathname}#quiz=${encoded}`;
+  } catch (error) {
+    console.error("Could not create Edushare quiz link.", error);
+    showToast("Could not create a link for this quiz.");
+    return;
+  }
+  const shareData = { title: `${quiz.title} · Edushare`, text: `Try this ${quiz.difficulty.toLowerCase()} ${quiz.subject} quiz on Edushare:`, url };
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      console.error("The device share sheet failed; trying clipboard instead.", error);
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast("Quiz link copied. Paste it into any app to share!");
+  } catch (error) {
+    console.error("Could not copy Edushare quiz link.", error);
+    openModal(`<div class="modal-header"><div><div class="eyebrow">SHARE THIS QUIZ</div><h2>${escapeHTML(quiz.title)}</h2><p>Copy this link and paste it into a message or any app.</p></div><button class="close-modal" aria-label="Close">×</button></div><div class="form-field"><label for="share-url">Quiz link</label><input id="share-url" readonly value="${escapeHTML(url)}"></div><div class="modal-footer"><button class="button button-secondary close-modal">Close</button><button class="button button-primary" id="select-share-url">Select link</button></div>`);
+    const input = document.querySelector("#share-url");
+    input.focus();
+    input.select();
+    document.querySelector("#select-share-url").addEventListener("click", () => { input.focus(); input.select(); showToast("Link selected. Copy it to share!"); });
+  }
+}
 function showToast(message) {
   const toast = document.querySelector("#toast");
   toast.textContent = message;
@@ -71,7 +183,7 @@ function renderCard(quiz) {
     <div class="card-top"><span class="subject-label">${escapeHTML(quiz.subject)}</span><span class="difficulty ${difficultyClass(quiz.difficulty)}">${escapeHTML(quiz.difficulty)}</span></div>
     <h3>${escapeHTML(quiz.title)}</h3><p class="quiz-description">${escapeHTML(quiz.description || "A quick quiz made for curious minds.")}</p>
     <div class="card-footer"><div class="creator"><span class="avatar" style="background:${isOwn ? "#e8a878" : "#739387"}">${escapeHTML(quiz.initials || "Y")}</span><span>${escapeHTML(quiz.author)}</span></div><div class="card-meta"><span>◷ ${quiz.questions.length} questions</span><span>♧ ${quiz.plays || 0}</span></div></div>
-    <div class="card-actions"><button class="play-card" data-play="${escapeHTML(quiz.id)}">${isOwn ? "Play your quiz" : "Play quiz"} <span>→</span></button><button class="save-button ${isSaved ? "saved" : ""}" data-save="${escapeHTML(quiz.id)}" aria-label="${isSaved ? "Remove saved quiz" : "Save quiz"}">${isSaved ? "♥" : "♡"}</button></div>
+    <div class="card-actions"><button class="play-card" data-play="${escapeHTML(quiz.id)}">${isOwn ? "Play your quiz" : "Play quiz"} <span>→</span></button><button class="share-button" data-share="${escapeHTML(quiz.id)}" aria-label="Share ${escapeHTML(quiz.title)}" title="Share quiz">↗</button><button class="save-button ${isSaved ? "saved" : ""}" data-save="${escapeHTML(quiz.id)}" aria-label="${isSaved ? "Remove saved quiz" : "Save quiz"}">${isSaved ? "♥" : "♡"}</button></div>
   </article>`;
 }
 function renderHome() {
@@ -263,6 +375,8 @@ document.addEventListener("click", event => {
   if (filter) { libraryFilter = filter.dataset.filter; activePage = "library"; renderPage(); return; }
   const play = event.target.closest("[data-play]");
   if (play) { startQuiz(play.dataset.play); return; }
+  const share = event.target.closest("[data-share]");
+  if (share) { shareQuiz(share.dataset.share); return; }
   const save = event.target.closest("[data-save]");
   if (save) {
     const id = save.dataset.save;
@@ -285,7 +399,12 @@ document.addEventListener("click", event => {
     return;
   }
   if (event.target.closest(".close-modal") || event.target.matches("[data-backdrop]")) { clearInterval(playSession?.timer); playSession = null; closeModal(); return; }
-  if (event.target.closest("#add-question")) { document.querySelector("#question-list").insertAdjacentHTML("beforeend", questionBlock(document.querySelectorAll("[data-question-block]").length)); return; }
+  if (event.target.closest("#add-question")) {
+    const count = document.querySelectorAll("[data-question-block]").length;
+    if (count >= 100) { showToast("A quiz can have up to 100 questions."); return; }
+    document.querySelector("#question-list").insertAdjacentHTML("beforeend", questionBlock(count));
+    return;
+  }
   if (event.target.closest("[data-remove-question]")) {
     const blocks = document.querySelectorAll("[data-question-block]");
     if (blocks.length > 1) {
@@ -324,6 +443,7 @@ document.addEventListener("submit", event => {
   event.preventDefault();
   const form = event.target;
   const blocks = [...form.querySelectorAll("[data-question-block]")];
+  if (blocks.length > 100) { showToast("A quiz can have up to 100 questions."); return; }
   const questions = blocks.map(block => {
     const type = block.querySelector("[data-question-type]").value;
     const question = { type, prompt: block.querySelector('[name="prompt"]').value.trim() };
@@ -364,3 +484,4 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape" && document.querySelector("#modal-root").innerHTML) { clearInterval(playSession?.timer); playSession = null; closeModal(); }
 });
 renderPage();
+importQuizFromShareLink();
