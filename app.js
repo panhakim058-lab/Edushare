@@ -45,6 +45,30 @@ function persist() {
     showToast("Your browser couldn't save this change.");
   }
 }
+function safeQuizImage(image) {
+  return typeof image === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image) ? image : "";
+}
+async function optimizeQuizImage(file) {
+  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+  if (file.size > 8 * 1024 * 1024) throw new Error("Choose an image smaller than 8 MB.");
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 720 / bitmap.width, 480 / bitmap.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Your browser could not prepare this image.");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.78, 0.66, 0.54, 0.42, 0.3]) {
+      const image = canvas.toDataURL("image/jpeg", quality);
+      if (image.length <= 22000) return image;
+    }
+    throw new Error("This image is too detailed to fit in a shareable quiz. Try a smaller image.");
+  } finally {
+    bitmap.close();
+  }
+}
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 }
@@ -58,7 +82,7 @@ function encodeQuiz(quiz) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 function decodeQuiz(encoded) {
-  if (!encoded || encoded.length > 24000) throw new Error("This quiz link is too large or invalid.");
+  if (!encoded || encoded.length > 80000) throw new Error("This quiz link is too large or invalid.");
   const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
   const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
   const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
@@ -66,6 +90,7 @@ function decodeQuiz(encoded) {
   const validTypes = ["multiple-choice", "true-false", "multi-select", "short-answer"];
   const validQuestion = question => {
     if (!question || typeof question.prompt !== "string" || !question.prompt.trim() || question.prompt.length > 180) return false;
+    if (question.image && (typeof question.image !== "string" || question.image.length > 22000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(question.image))) return false;
     const type = question.type || "multiple-choice";
     if (!validTypes.includes(type)) return false;
     if (type === "true-false") return question.answer === 0 || question.answer === 1;
@@ -131,7 +156,7 @@ async function shareQuiz(id) {
   let url;
   try {
     const encoded = encodeQuiz(quiz);
-    if (encoded.length > 24000) {
+    if (encoded.length > 80000) {
       showToast("This quiz is too large to share as a link. Try sharing a shorter quiz.");
       return;
     }
@@ -250,7 +275,7 @@ function answerFieldsMarkup(type) {
   return `<div class="question-options">${choices}</div>${selector}`;
 }
 function questionBlock(index, type = "multiple-choice") {
-  return `<div class="question-block" data-question-block><button type="button" class="question-remove" data-remove-question aria-label="Remove question">×</button><div class="form-field"><label>Question ${index + 1}</label><input required name="prompt" placeholder="What would you like to ask?" maxlength="180"></div><div class="form-field"><label>Question style</label><select name="question-type" data-question-type><option value="multiple-choice" ${type === "multiple-choice" ? "selected" : ""}>Multiple choice</option><option value="true-false" ${type === "true-false" ? "selected" : ""}>True or false</option><option value="multi-select" ${type === "multi-select" ? "selected" : ""}>Select all that apply</option><option value="short-answer" ${type === "short-answer" ? "selected" : ""}>Short answer</option></select></div><div data-answer-fields>${answerFieldsMarkup(type)}</div></div>`;
+  return `<div class="question-block" data-question-block><button type="button" class="question-remove" data-remove-question aria-label="Remove question">×</button><div class="form-field"><label>Question ${index + 1}</label><input required name="prompt" placeholder="What would you like to ask?" maxlength="180"></div><div class="form-field"><label>Question style</label><select name="question-type" data-question-type><option value="multiple-choice" ${type === "multiple-choice" ? "selected" : ""}>Multiple choice</option><option value="true-false" ${type === "true-false" ? "selected" : ""}>True or false</option><option value="multi-select" ${type === "multi-select" ? "selected" : ""}>Select all that apply</option><option value="short-answer" ${type === "short-answer" ? "selected" : ""}>Short answer</option></select></div><div class="question-image-editor"><input type="file" data-question-image accept="image/png,image/jpeg,image/webp,image/gif" hidden><button type="button" class="image-upload-button" data-choose-image>▧ <span>Add question image</span></button><span class="image-upload-hint">Optional · JPEG, PNG, WebP or GIF · max 8 MB</span><div class="question-image-preview" data-image-preview hidden><img alt="Question image preview"><button type="button" data-remove-image>Remove image</button></div></div><div data-answer-fields>${answerFieldsMarkup(type)}</div></div>`;
 }
 function openCreateModal() {
   openModal(`<div class="modal-header"><div><div class="eyebrow">SHARE WHAT YOU KNOW</div><h2>Create a quiz</h2><p>Make something fun, useful, and worth sharing.</p></div><button class="close-modal" aria-label="Close">×</button></div>
@@ -286,6 +311,7 @@ function renderQuestion() {
   const question = session.quiz.questions[session.index];
   const type = question.type || "multiple-choice";
   const options = type === "true-false" ? ["True", "False"] : question.options || [];
+  const image = safeQuizImage(question.image);
   const answers = type === "short-answer"
     ? `<div class="short-answer-row"><input id="short-answer-input" maxlength="100" placeholder="Type your answer..." aria-label="Your answer"><button class="button button-primary" data-submit-short>Submit answer</button></div>`
     : type === "multi-select"
@@ -293,6 +319,7 @@ function renderQuestion() {
       : `<div class="answer-list">${options.map((option, index) => `<button class="answer-option" data-answer="${index}"><b>${type === "true-false" ? "" : `${String.fromCharCode(65 + index)}.`}</b> &nbsp;${escapeHTML(option)}</button>`).join("")}</div>`;
   openModal(`<div class="modal-header"><div><div class="eyebrow">${escapeHTML(session.quiz.subject)} · ${escapeHTML(session.quiz.difficulty)}</div><h2>${escapeHTML(session.quiz.title)}</h2></div><button class="close-modal" aria-label="Exit quiz">×</button></div>
     <div class="play-topline"><span>QUESTION ${session.index + 1} OF ${session.quiz.questions.length}</span><span class="play-timer" id="play-timer">10.0s · up to 1,000 points</span></div><div class="progress-track"><div class="progress-fill" style="width:${(session.index / session.quiz.questions.length) * 100}%"></div></div>
+    ${image ? `<img class="play-question-image" src="${image}" alt="Image for question ${session.index + 1}">` : ""}
     <h3 class="play-question">${escapeHTML(question.prompt)}</h3>${answers}<div class="play-feedback" id="play-feedback" aria-live="polite"></div>`);
   session.timer = setInterval(() => {
     const elapsed = (Date.now() - session.timerStart) / 1000;
@@ -405,6 +432,18 @@ document.addEventListener("click", event => {
     document.querySelector("#question-list").insertAdjacentHTML("beforeend", questionBlock(count));
     return;
   }
+  const chooseImage = event.target.closest("[data-choose-image]");
+  if (chooseImage) { chooseImage.closest(".question-image-editor").querySelector("[data-question-image]").click(); return; }
+  const removeImage = event.target.closest("[data-remove-image]");
+  if (removeImage) {
+    const editor = removeImage.closest(".question-image-editor");
+    const block = editor.closest("[data-question-block]");
+    delete block.dataset.imageData;
+    editor.querySelector("[data-question-image]").value = "";
+    editor.querySelector("[data-image-preview]").hidden = true;
+    editor.querySelector("[data-choose-image]").hidden = false;
+    return;
+  }
   if (event.target.closest("[data-remove-question]")) {
     const blocks = document.querySelectorAll("[data-question-block]");
     if (blocks.length > 1) {
@@ -417,9 +456,37 @@ document.addEventListener("click", event => {
   }
 });
 document.addEventListener("change", event => {
-  if (!event.target.matches("[data-question-type]")) return;
-  const fields = event.target.closest("[data-question-block]").querySelector("[data-answer-fields]");
-  fields.innerHTML = answerFieldsMarkup(event.target.value);
+  if (event.target.matches("[data-question-type]")) {
+    const fields = event.target.closest("[data-question-block]").querySelector("[data-answer-fields]");
+    fields.innerHTML = answerFieldsMarkup(event.target.value);
+    return;
+  }
+  if (event.target.matches("[data-question-image]")) {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    const block = input.closest("[data-question-block]");
+    const editor = input.closest(".question-image-editor");
+    const uploadButton = editor.querySelector("[data-choose-image]");
+    block.dataset.imagePending = "true";
+    uploadButton.disabled = true;
+    uploadButton.querySelector("span").textContent = "Preparing image…";
+    optimizeQuizImage(file).then(image => {
+      block.dataset.imageData = image;
+      delete block.dataset.imagePending;
+      const preview = editor.querySelector("[data-image-preview]");
+      preview.querySelector("img").src = image;
+      preview.hidden = false;
+      uploadButton.hidden = true;
+    }).catch(error => {
+      console.error("Could not add question image.", error);
+      showToast(error instanceof Error ? error.message : "Could not add this image.");
+      delete block.dataset.imagePending;
+      input.value = "";
+      uploadButton.disabled = false;
+      uploadButton.querySelector("span").textContent = "Add question image";
+    });
+  }
 });
 document.addEventListener("input", event => {
   if (event.target.id === "quiz-search") { const position = event.target.selectionStart; searchQuery = event.target.value; renderPage(); const input = document.querySelector("#quiz-search"); input.focus(); input.setSelectionRange(position, position); }
@@ -444,9 +511,11 @@ document.addEventListener("submit", event => {
   const form = event.target;
   const blocks = [...form.querySelectorAll("[data-question-block]")];
   if (blocks.length > 100) { showToast("A quiz can have up to 100 questions."); return; }
+  if (blocks.some(block => block.dataset.imagePending === "true")) { showToast("Wait for your question images to finish preparing."); return; }
   const questions = blocks.map(block => {
     const type = block.querySelector("[data-question-type]").value;
     const question = { type, prompt: block.querySelector('[name="prompt"]').value.trim() };
+    if (block.dataset.imageData) question.image = block.dataset.imageData;
     if (type === "short-answer") question.answerText = block.querySelector('[name="answer-text"]').value.trim();
     else if (type === "multi-select") {
       question.options = [...block.querySelectorAll('input[name="option"]')].map(input => input.value.trim());
