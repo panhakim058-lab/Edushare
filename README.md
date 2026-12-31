@@ -1,6 +1,6 @@
 # Edushare
 
-Edushare is a lightweight quiz app for creating, discovering, and playing learning quizzes.
+Edushare is a playful quiz app for creating, discovering, and playing learning quizzes.
 
 ## Features
 
@@ -8,6 +8,7 @@ Edushare is a lightweight quiz app for creating, discovering, and playing learni
 - Create quizzes with multiple-choice, true/false, select-all-that-apply, and short-answer questions.
 - Add an image to a question; images are resized for faster loading and included when you share the quiz.
 - Play at your own pace: correct answers earn 500–1,000 points based on response speed; incorrect answers earn no points.
+- Enjoy a colorful game-night interface with bold answer choices, quick feedback, and score celebrations.
 - Share any quiz to other apps with your device's share sheet, or copy a portable quiz link that recipients can open and play.
 - Browse learner stories, read full posts, and create your own learning story.
 - Save quizzes and keep your quizzes, stories, points, and play history in this browser.
