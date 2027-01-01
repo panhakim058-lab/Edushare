@@ -643,14 +643,7 @@ document.addEventListener("submit", event => {
     (question.type === "multi-select" && (!question.options.every(Boolean) || !question.answer.length)) ||
     (question.type === "multiple-choice" && !question.options.every(Boolean)));
   if (invalidQuestion) { showToast("Complete each question, its answers, and the correct answer."); return; }
- 
-  const quiz = { id: `custom-${Date.now()}`, title, subject: form.elements.subject.value, difficulty: form.elements.difficulty.value, author: "You", initials: "Y", plays: 0, description: form.elements.description.value.trim(), questions };
-  state.quizzes.unshift(quiz);
-  persist();
-  closeModal();
-  activePage = "library";
-  libraryFilter = "My work";
-  renderPage();
+
   
 const title = form.elements.title.value.trim();
 
