@@ -418,7 +418,11 @@ function showResults() {
   openModal(`<div class="modal-header"><div><div class="eyebrow">QUIZ COMPLETE</div></div><button class="close-modal" aria-label="Close">×</button></div><div class="result-panel"><div class="result-medal">${score ? "✦" : "♡"}</div><h2>${score ? "Look at you, learning!" : "Every try teaches you something."}</h2><p>${escapeHTML(quizTitle)} · ${score ? "Your quick thinking paid off." : "No correct answers this time, but now you know more than before."}</p><div class="result-score">+${score.toLocaleString()}</div><div class="result-label">points earned this round</div><div class="modal-footer" style="justify-content:center;border:0"><button class="button button-primary" id="results-done">Back to learning</button></div></div>`);
   document.querySelector("#results-done").addEventListener("click", closeModal);
 }
-document.addEventListener("click", event => {
+document.addEventListener("click", event => {const editQuizButton = event.target.closest("[data-edit-quiz]");
+
+if (editQuizButton) {
+  editQuiz(editQuizButton.dataset.editQuiz);
+  return;
   const pageButton = event.target.closest("[data-page]");
   if (pageButton) { event.preventDefault(); activePage = pageButton.dataset.page; libraryFilter = activePage === "my-work" ? "My work" : "All quizzes"; searchQuery = ""; renderPage(); return; }
   if (event.target.closest("#create-button, #create-inline, #empty-create")) { openCreateModal(); return; }
