@@ -126,14 +126,3 @@ render();
 path = Path("/mnt/data/index.html")
 path.write_text(html, encoding="utf-8")
 print(f"Created {path} ({path.stat().st_size:,} bytes)")
-
-     
-
-
-   
-   
-
-
- 
-
-   
