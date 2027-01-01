@@ -421,8 +421,10 @@ function showResults() {
 document.addEventListener("click", event => {const editQuizButton = event.target.closest("[data-edit-quiz]");
 
 if (editQuizButton) {
+  alert("Edit button works!");
   editQuiz(editQuizButton.dataset.editQuiz);
   return;
+}
   const pageButton = event.target.closest("[data-page]");
   if (pageButton) { event.preventDefault(); activePage = pageButton.dataset.page; libraryFilter = activePage === "my-work" ? "My work" : "All quizzes"; searchQuery = ""; renderPage(); return; }
   if (event.target.closest("#create-button, #create-inline, #empty-create")) { openCreateModal(); return; }
