@@ -297,23 +297,95 @@ function openCreateModal() {
     <div class="question-builder"><div class="question-builder-title"><span>Questions</span><button type="button" class="add-question" id="add-question">＋ Add question</button></div><div id="question-list">${questionBlock(0)}</div></div>
     <div class="modal-footer"><button type="button" class="button button-secondary close-modal">Cancel</button><button type="submit" class="button button-primary">Publish quiz <span>→</span></button></div></form>`);
 }
+
 function editQuiz(quizId) {
   const quiz = state.quizzes.find(q => q.id === quizId);
   if (!quiz || quiz.author !== "You") return;
 
-  const newTitle = prompt("Edit quiz title:", quiz.title);
-  if (newTitle === null) return;
+  openCreateModal();
 
-  const newDescription = prompt("Edit quiz description:", quiz.description || "");
-  if (newDescription === null) return;
+  const form = document.querySelector("#create-form");
+  if (!form) return;
 
-  quiz.title = newTitle.trim() || quiz.title;
-  quiz.description = newDescription.trim();
+  form.id = "edit-quiz-form";
+  form.dataset.editQuizId = quiz.id;
 
-  persist();
-  renderPage();
-  showToast("Quiz updated successfully!");
-}
+  form.elements.title.value = quiz.title || "";
+  form.elements.subject.value = quiz.subject || "Other";
+  form.elements.difficulty.value = quiz.difficulty || "Beginner";
+  form.elements.description.value = quiz.description || "";
+
+  const submit = form.querySelector('button[type="submit"]');
+  if (submit) submit.textContent = "Save changes";
+
+  const list = form.querySelector("#question-list");
+  list.innerHTML = "";
+
+  (quiz.questions || []).forEach((question, index) => {
+    const type = question.type || "multiple-choice";
+
+    list.insertAdjacentHTML(
+      "beforeend",
+      questionBlock(index, type)
+    );
+
+    const block = list.lastElementChild;
+
+    block.querySelector('[name="prompt"]').value =
+      question.prompt || "";
+
+    block.querySelector("[data-question-type]").value = type;
+
+    block.querySelector("[data-answer-fields]").innerHTML =
+      answerFieldsMarkup(type);
+
+    if (type === "short-answer") {
+      block.querySelector('[name="answer-text"]').value =
+        question.answerText || "";
+
+    } else if (type === "multi-select") {
+      (question.options || []).forEach((option, i) => {
+        const input =
+          block.querySelectorAll('input[name="option"]')[i];
+        if (input) input.value = option;
+      });
+
+      (question.answer || []).forEach(answerIndex => {
+        const checkbox = block.querySelector(
+          `input[name="correct-option"][value="${answerIndex}"]`
+        );
+        if (checkbox) checkbox.checked = true;
+      });
+
+    } else if (type === "true-false") {
+      block.querySelector('[name="answer"]').value =
+        String(question.answer ?? 0);
+
+    } else {
+      (question.options || []).forEach((option, i) => {
+        const input =
+          block.querySelectorAll('input[name="option"]')[i];
+        if (input) input.value = option;
+      });
+
+      block.querySelector('[name="answer"]').value =
+        String(question.answer ?? 0);
+    }
+
+    if (question.image) {
+      block.dataset.imageData = question.image;
+
+      const preview = block.querySelector("[data-image-preview]");
+      preview.querySelector("img").src = question.image;
+      preview.hidden = false;
+
+      block.querySelector("[data-choose-image]").hidden = true;
+    }
+  });
+
+  if (!quiz.questions?.length) {
+    list.innerHTML = questionBlock(0);
+  } 
 function openCreateStoryModal() {
   openModal(`<div class="modal-header"><div><div class="eyebrow">YOUR MOMENT MATTERS</div><h2>Share a learner story</h2><p>Tell us about a discovery, a helpful tip, or a moment that made learning click.</p></div><button class="close-modal" aria-label="Close">×</button></div>
     <form id="create-story-form"><div class="form-field"><label for="story-title">Story title</label><input id="story-title" name="title" required maxlength="80" placeholder="Give your story a title"></div><div class="form-field"><label for="story-subject">Topic</label><select id="story-subject" name="subject"><option>Science</option><option>History</option><option>Language</option><option>Math</option><option>Nature</option><option>Literature</option><option>Art</option><option>Technology</option><option>Other</option></select></div><div class="form-field"><label for="story-content">Your story</label><textarea id="story-content" name="content" required minlength="20" maxlength="700" rows="6" placeholder="What happened? What did you learn?"></textarea><small class="story-form-hint">At least 20 characters. Stories you create are saved in this browser.</small></div><div class="modal-footer"><button type="button" class="button button-secondary close-modal">Cancel</button><button type="submit" class="button button-primary">Share story <span>→</span></button></div></form>`);
