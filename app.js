@@ -1,715 +1,139 @@
-const starterQuizzes = [
-  { id: "q1", title: "The amazing human brain", subject: "Science", difficulty: "Medium", author: "Maya Chen", initials: "MC", plays: 248, description: "Explore the little-known facts behind your most powerful organ.", questions: [{ prompt: "Which part of the brain is primarily responsible for balance and coordination?", options: ["Cerebrum", "Cerebellum", "Brain stem", "Hypothalamus"], answer: 1 }, { prompt: "What is the brain's main source of energy?", options: ["Protein", "Fat", "Glucose", "Oxygen"], answer: 2 }, { prompt: "About how many neurons are in the human brain?", options: ["86 billion", "8.6 million", "860 million", "8.6 trillion"], answer: 0 }] },
-  { id: "q2", title: "A trip through ancient Egypt", subject: "History", difficulty: "Easy", author: "Oliver Park", initials: "OP", plays: 192, description: "Pharaohs, pyramids, and the stories written in stone.", questions: [{ prompt: "What was the writing system used in ancient Egypt called?", options: ["Cuneiform", "Hieroglyphics", "Latin", "Sanskrit"], answer: 1 }, { prompt: "Which river was essential to ancient Egyptian civilization?", options: ["Amazon", "Tigris", "Nile", "Danube"], answer: 2 }, { prompt: "What is the name of the famous Great Sphinx's body?", options: ["Lion", "Eagle", "Horse", "Bull"], answer: 0 }] },
-  { id: "q3", title: "Everyday English, made easy", subject: "Language", difficulty: "Easy", author: "Sam Rivera", initials: "SR", plays: 176, description: "Quick grammar wins for clearer, more confident writing.", questions: [{ prompt: "Which word is a synonym for 'curious'?", options: ["Indifferent", "Inquisitive", "Certain", "Sleepy"], answer: 1 }, { prompt: "Which sentence uses 'their' correctly?", options: ["Their going home.", "Their is a book.", "I like their idea.", "Put it over their."], answer: 2 }, { prompt: "What is the past tense of 'teach'?", options: ["Taught", "Teached", "Teaching", "Teach"], answer: 0 }] },
-  { id: "q4", title: "Math that makes sense", subject: "Math", difficulty: "Hard", author: "Noah Patel", initials: "NP", plays: 132, description: "Put your number sense to work with this fun challenge.", questions: [{ prompt: "What is 15% of 200?", options: ["15", "20", "30", "35"], answer: 2 }, { prompt: "What is the square root of 144?", options: ["10", "12", "14", "16"], answer: 1 }, { prompt: "If 3x = 27, what is x?", options: ["6", "8", "9", "12"], answer: 2 }] },
-  { id: "q5", title: "Wild world: animal adaptations", subject: "Nature", difficulty: "Medium", author: "Amara Okafor", initials: "AO", plays: 98, description: "Discover the clever ways animals thrive in the wild.", questions: [{ prompt: "Why do polar bears have black skin beneath their fur?", options: ["It absorbs heat", "It helps them swim", "It repels water", "It hides them at night"], answer: 0 }, { prompt: "What do a group of flamingos do to find food?", options: ["Hunt in trees", "Filter-feed in water", "Dig underground", "Catch insects in flight"], answer: 1 }, { prompt: "Which animal can regenerate a lost limb?", options: ["Koala", "Starfish", "Penguin", "Giraffe"], answer: 1 }] },
-  { id: "q6", title: "Stories that shaped us", subject: "Literature", difficulty: "Hard", author: "Ivy Brooks", initials: "IB", plays: 87, description: "A quick tour of timeless tales and the people who wrote them.", questions: [{ prompt: "Who wrote 'Pride and Prejudice'?", options: ["Mary Shelley", "Jane Austen", "Emily Brontë", "Virginia Woolf"], answer: 1 }, { prompt: "What is a story's central message called?", options: ["The setting", "The theme", "The climax", "The genre"], answer: 1 }, { prompt: "Which is a Shakespearean tragedy?", options: ["Twelfth Night", "A Midsummer Night's Dream", "Hamlet", "The Tempest"], answer: 2 }] }
-];
+from pathlib import Path
 
-const starterStories = [
-  { id: "story-1", title: "The tiny habit that made fractions click", subject: "Math", author: "Maya Chen", initials: "MC", content: "I used to think fractions were just numbers stacked on top of each other. Then my teacher asked us to split a paper circle into equal slices and label each piece. Seeing that 3/4 was literally three of four equal pieces made everything click. If fractions feel confusing, try drawing them out — your brain loves a picture.", date: "Today" },
-  { id: "story-2", title: "A museum visit that changed my mind", subject: "History", author: "Oliver Park", initials: "OP", content: "I thought history was just memorizing dates until I visited a local museum. A small, worn letter from a kid my age made the past feel real. Now I try to imagine the people behind every event I study. It turns a list of facts into a story worth remembering.", date: "Yesterday" },
-  { id: "story-3", title: "My backyard is a science lab", subject: "Nature", author: "Amara Okafor", initials: "AO", content: "I started keeping a tiny nature journal after noticing how many different birds visit our garden. I sketch what I see, write down the weather, and look up one new thing each day. Learning about ecosystems feels much more fun when I can spot them right outside my window.", date: "2 days ago" },
-  { id: "story-4", title: "How I got over being afraid to read aloud", subject: "Language", author: "Sam Rivera", initials: "SR", content: "Reading aloud used to make me nervous, so I started practicing one paragraph at a time with my dog as my audience. I got more comfortable hearing my own voice and learned that a pause can make a sentence stronger. Small practice really does add up.", date: "This week" }
+html = r'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffaf1">
+<title>EduShare — Learn together</title>
+<style>
+:root{--ink:#24213f;--muted:#77758d;--paper:#fffaf1;--purple:#6956df;--purple-dark:#4e3cba;--green:#168a78;--line:#eeeaf3;--shadow:0 5px 0 #eeeaf2;font-family:Inter,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8d7df0;outline-offset:2px}
+.shell{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:white;border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;z-index:3}.brand{font-size:24px;font-weight:900;color:var(--ink);text-decoration:none;margin:0 0 38px 8px}.brand span{color:var(--purple)}.workspace{font-size:10px;letter-spacing:1.5px;color:#aaa5ba;font-weight:800;padding:0 10px 12px}.nav{display:grid;gap:7px}.nav button{border:0;background:transparent;text-align:left;padding:12px;border-radius:10px;color:#6d6a83;font-weight:700}.nav button.active,.nav button:hover{background:#eeeaff;color:#5947ca}.side-note{margin-top:auto;background:linear-gradient(145deg,#fff4d9,#ffede8);padding:17px;border-radius:14px;font-size:12px;color:#76634a;line-height:1.5}.main{margin-left:235px}.topbar{height:72px;background:#ffffffed;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4%;position:sticky;top:0;z-index:2}.crumb{font-size:13px;color:#aaa}.crumb b{color:var(--ink)}.top-actions{display:flex;gap:10px;align-items:center}.lang{border:1px solid var(--line);border-radius:9px;padding:9px;background:white;color:var(--ink)}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:800;font-size:12px}.primary{background:var(--purple);color:white;box-shadow:0 4px 0 var(--purple-dark)}.primary:hover{filter:brightness(.96);transform:translateY(-1px)}.secondary{background:white;border:1px solid var(--line);color:#6e6a82}.danger{background:#fff0f0;color:#b34c58;border:1px solid #f5d5d9}.content{max-width:1250px;margin:auto;padding:32px 4% 70px}.welcome{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px}.welcome h1{font-size:30px;letter-spacing:-1px;margin:0 0 8px}.welcome p{margin:0;color:var(--muted)}.hero{border-radius:22px;padding:34px;color:white;background:radial-gradient(circle at 88% 20%,#ffffff38 0 3px,transparent 4px),linear-gradient(115deg,#6251d7,#8657df 55%,#b35ad1);box-shadow:0 14px 30px #6954c12b;margin-bottom:25px}.hero h2{font-size:30px;margin:0 0 10px}.hero p{margin:0;color:#eeeaff}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:20px 0 30px}.stat,.card,.story{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.stat{padding:17px}.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 14px}.section-head h2{margin:0;font-size:19px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{padding:13px}.cover{height:100px;border-radius:11px;display:grid;place-items:center;font-size:35px;font-weight:900;color:#4a448b;background:linear-gradient(135deg,#b7c9ff,#a99aef)}.cover.science{background:linear-gradient(135deg,#a4e9d2,#68c9ba);color:#176f68}.cover.history{background:linear-gradient(135deg,#ffd488,#f7a977);color:#874c34}.cover.language{background:linear-gradient(135deg,#b7c9ff,#a99aef)}.cover.math{background:linear-gradient(135deg,#ffa8ae,#ff7f8c);color:#853c5b}.cover.nature{background:linear-gradient(135deg,#d4ec88,#8bd091);color:#416f44}.cover.literature{background:linear-gradient(135deg,#edb4f0,#c795e7);color:#744b88}.meta{display:flex;justify-content:space-between;align-items:center;margin:12px 0 7px;font-size:10px;color:#8c899e}.tag{background:#f0edff;color:#6453cb;border-radius:20px;padding:5px 8px;font-weight:800}.card h3{font-size:15px;margin:7px 0}.card p{font-size:11px;line-height:1.5;color:var(--muted);min-height:32px}.actions{display:flex;gap:7px;margin-top:12px}.actions .btn{flex:1}.story-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.story{padding:17px}.story h3{margin:8px 0;font-size:16px}.story p{white-space:pre-wrap;line-height:1.6;color:#65627b;font-size:13px}.story .actions .btn{flex:initial}.empty{background:white;border:1px dashed #d9d3e9;border-radius:14px;padding:35px;text-align:center;color:var(--muted);grid-column:1/-1}
+.backdrop{position:fixed;inset:0;background:#201c3bc9;display:none;place-items:center;padding:16px;z-index:10}.backdrop.open{display:grid}.modal{background:white;width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:18px;padding:22px;box-shadow:0 25px 80px #17132c66}.modal.small{width:min(560px,100%)}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}.modal-head h2{margin:3px 0;font-size:21px}.modal-head p{margin:0;color:var(--muted);font-size:12px}.close{border:0;background:#f3f1f8;border-radius:8px;width:32px;height:32px;font-size:20px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;font-weight:800;color:#5d5972}.field input,.field textarea,.field select{width:100%;border:1px solid #e6e1ee;border-radius:8px;padding:10px;background:white;color:var(--ink)}.field textarea{min-height:95px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.qbox{border:1px solid #e9e5ef;background:#fbfaff;border-radius:12px;padding:13px;margin:13px 0}.qhead{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px}.qbox .field{margin:9px 0}.options{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal-foot{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);padding-top:15px;margin-top:17px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#292443;color:white;padding:11px 17px;border-radius:30px;z-index:20;font-size:12px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.play-question{font-size:21px;line-height:1.4}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{border:0;border-radius:10px;padding:15px;text-align:left;color:white;background:#6956df;box-shadow:0 4px 0 #4e3cba;font-weight:700}.answer:nth-child(4n+1){background:#e95765;box-shadow:0 4px 0 #b73249}.answer:nth-child(4n+2){background:#4c70de;box-shadow:0 4px 0 #304cae}.answer:nth-child(4n+3){background:#eeb83c;color:#342814;box-shadow:0 4px 0 #b17c1d}.answer:nth-child(4n){background:#24a986;box-shadow:0 4px 0 #11785f}.answer:disabled{opacity:.75}.answer.correct{outline:3px solid #168a78}.answer.wrong{outline:3px solid #d94756}.muted{color:var(--muted);font-size:12px}
+@media(max-width:900px){.sidebar{width:190px}.main{margin-left:190px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.sidebar{inset:auto 0 0;width:100%;height:62px;padding:5px;background:white;border:0;border-top:1px solid var(--line)}.brand,.workspace,.side-note{display:none}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.nav button{text-align:center;padding:9px 2px;font-size:10px}.main{margin:0 0 62px}.topbar{height:62px;padding:0 13px}.content{padding:22px 15px 35px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:25px}.hero{padding:24px}.hero h2{font-size:24px}.grid,.story-grid{grid-template-columns:1fr}.stats{gap:7px}.stat{padding:12px 9px}.stat strong{font-size:17px}.stat span{font-size:9px}.row{grid-template-columns:1fr;gap:0}.options,.answers{grid-template-columns:1fr}.modal{padding:17px}.top-actions{gap:6px}.lang{max-width:112px;font-size:11px}.btn{padding:10px 11px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="#" data-page="home">edu<span>share</span></a>
+  <div class="workspace">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="home" data-i18n="home">⌂ Home</button>
+    <button data-page="library" data-i18n="library">▤ Quiz library</button>
+    <button data-page="stories" data-i18n="stories">♡ Stories</button>
+    <button data-page="my-work" data-i18n="mywork">▧ My work</button>
+  </nav>
+  <div class="side-note">✦ <b>Learning is better together</b><br>Share what you know. Discover what you don't.</div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div class="crumb">Workspace　/　<b id="crumb">Home</b></div>
+  <div class="top-actions">
+    <select class="lang" id="language" aria-label="Change language">
+      <option value="en">🌐 English</option><option value="km">🇰🇭 ខ្មែរ</option><option value="zh">中文</option><option value="fr">Français</option><option value="es">Español</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="th">ไทย</option><option value="vi">Tiếng Việt</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="pt">Português</option>
+    </select>
+    <button class="btn primary" id="createQuiz">＋ <span data-i18n="createQuiz">Create a quiz</span></button>
+  </div>
+</header>
+<div class="content" id="content"></div>
+</main>
+</div>
+<div class="backdrop" id="backdrop"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+const starterQuizzes=[
+{id:"q1",title:"The amazing human brain",subject:"Science",difficulty:"Medium",author:"Maya Chen",description:"Explore the little-known facts behind your most powerful organ.",questions:[{prompt:"Which part of the brain is primarily responsible for balance and coordination?",options:["Cerebrum","Cerebellum","Brain stem","Hypothalamus"],answer:1},{prompt:"What is the brain's main source of energy?",options:["Protein","Fat","Glucose","Oxygen"],answer:2},{prompt:"About how many neurons are in the human brain?",options:["86 billion","8.6 million","860 million","8.6 trillion"],answer:0}]},
+{id:"q2",title:"A trip through ancient Egypt",subject:"History",difficulty:"Easy",author:"Oliver Park",description:"Pharaohs, pyramids, and the stories written in stone.",questions:[{prompt:"What was the writing system used in ancient Egypt called?",options:["Cuneiform","Hieroglyphics","Latin","Sanskrit"],answer:1},{prompt:"Which river was essential to ancient Egyptian civilization?",options:["Amazon","Tigris","Nile","Danube"],answer:2},{prompt:"What is the name of the famous Great Sphinx's body?",options:["Lion","Eagle","Horse","Bull"],answer:0}]},
+{id:"q3",title:"Everyday English, made easy",subject:"Language",difficulty:"Easy",author:"Sam Rivera",description:"Quick grammar wins for clearer, more confident writing.",questions:[{prompt:"Which word is a synonym for 'curious'?",options:["Indifferent","Inquisitive","Certain","Sleepy"],answer:1},{prompt:"Which sentence uses 'their' correctly?",options:["Their going home.","Their is a book.","I like their idea.","Put it over their."],answer:2},{prompt:"What is the past tense of 'teach'?",options:["Taught","Teached","Teaching","Teach"],answer:0}]},
+{id:"q4",title:"Math that makes sense",subject:"Math",difficulty:"Hard",author:"Noah Patel",description:"Put your number sense to work with this fun challenge.",questions:[{prompt:"What is 15% of 200?",options:["15","20","30","35"],answer:2},{prompt:"What is the square root of 144?",options:["10","12","14","16"],answer:1},{prompt:"If 3x = 27, what is x?",options:["6","8","9","12"],answer:2}]},
+{id:"q5",title:"Wild world: animal adaptations",subject:"Nature",difficulty:"Medium",author:"Amara Okafor",description:"Discover the clever ways animals thrive in the wild.",questions:[{prompt:"Why do polar bears have black skin beneath their fur?",options:["It absorbs heat","It helps them swim","It repels water","It hides them at night"],answer:0},{prompt:"What do a group of flamingos do to find food?",options:["Hunt in trees","Filter-feed in water","Dig underground","Catch insects in flight"],answer:1},{prompt:"Which animal can regenerate a lost limb?",options:["Koala","Starfish","Penguin","Giraffe"],answer:1}]},
+{id:"q6",title:"Stories that shaped us",subject:"Literature",difficulty:"Hard",author:"Ivy Brooks",description:"A quick tour of timeless tales and the people who wrote them.",questions:[{prompt:"Who wrote 'Pride and Prejudice'?",options:["Mary Shelley","Jane Austen","Emily Brontë","Virginia Woolf"],answer:1},{prompt:"What is a story's central message called?",options:["The setting","The theme","The climax","The genre"],answer:1},{prompt:"Which is a Shakespearean tragedy?",options:["Twelfth Night","A Midsummer Night's Dream","Hamlet","The Tempest"],answer:2}]}
 ];
-
-const storageKey = "edushare-state-v1";
-const readState = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
-    return {
-      quizzes: Array.isArray(saved.quizzes) ? saved.quizzes : [],
-      stories: Array.isArray(saved.stories) ? saved.stories : [],
-      points: Number.isFinite(saved.points) ? saved.points : 0,
-      played: Array.isArray(saved.played) ? saved.played : [],
-      saved: Array.isArray(saved.saved) ? saved.saved : []
-    };
-  } catch (error) {
-    console.error("Could not load saved Edushare data.", error);
-    return { quizzes: [], stories: [], points: 0, played: [], saved: [] };
-  }
+const starterStories=[
+{id:"story-1",title:"The tiny habit that made fractions click",subject:"Math",author:"Maya Chen",content:"I used to think fractions were just numbers stacked on top of each other. Then my teacher asked us to split a paper circle into equal slices and label each piece. Seeing that 3/4 was literally three of four equal pieces made everything click. If fractions feel confusing, try drawing them out — your brain loves a picture.",date:"Today"},
+{id:"story-2",title:"A museum visit that changed my mind",subject:"History",author:"Oliver Park",content:"I thought history was just memorizing dates until I visited a local museum. A small, worn letter from a kid my age made the past feel real. Now I try to imagine the people behind every event I study. It turns a list of facts into a story worth remembering.",date:"Yesterday"},
+{id:"story-3",title:"My backyard is a science lab",subject:"Nature",author:"Amara Okafor",content:"I started keeping a tiny nature journal after noticing how many different birds visit our garden. I sketch what I see, write down the weather, and look up one new thing each day. Learning about ecosystems feels much more fun when I can spot them right outside my window.",date:"2 days ago"},
+{id:"story-4",title:"How I got over being afraid to read aloud",subject:"Language",author:"Sam Rivera",content:"Reading aloud used to make me nervous, so I started practicing one paragraph at a time with my dog as my audience. I got more comfortable hearing my own voice and learned that a pause can make a sentence stronger. Small practice really does add up.",date:"This week"}
+];
+const translations={
+en:{home:"⌂ Home",library:"▤ Quiz library",stories:"♡ Stories",mywork:"▧ My work",createQuiz:"Create a quiz",createStory:"Share a story",welcome:"Welcome back!",subtitle:"A little learning every day adds up to something amazing.",hero:"Curiosity looks good on you.",heroSub:"Pick a quiz, read a story, and keep growing.",quizzes:"Featured quizzes",allQuizzes:"All quizzes",allStories:"All stories",plays:"plays",edit:"Edit",play:"Play quiz",read:"Read story",delete:"Delete",save:"Save changes",cancel:"Cancel",title:"Title",subject:"Subject",difficulty:"Difficulty",description:"Description",questions:"Questions",addQuestion:"＋ Add question",question:"Question",choices:"Answer choices",correct:"Correct answer",author:"Author",content:"Story",date:"Date",newQuiz:"Create a quiz",editQuiz:"Edit quiz",newStory:"Share a story",editStory:"Edit story",empty:"Nothing here yet.",confirmDelete:"Delete this item?",saved:"Changes saved!",added:"Created successfully!",points:"Points",quizCount:"Quizzes",storyCount:"Stories"},
+km:{home:"⌂ ទំព័រដើម",library:"▤ បណ្ណាល័យសំណួរ",stories:"♡ រឿងរ៉ាវ",mywork:"▧ ការងាររបស់ខ្ញុំ",createQuiz:"បង្កើតសំណួរ",createStory:"ចែករំលែករឿង",welcome:"សូមស្វាគមន៍!",subtitle:"រៀនបន្តិចរាល់ថ្ងៃ ដើម្បីរីកចម្រើន។",hero:"ភាពចង់ដឹងនាំឱ្យយើងរៀន។",heroSub:"ជ្រើសរើសសំណួរ អានរឿង និងបន្តអភិវឌ្ឍខ្លួន។",quizzes:"សំណួរដែលណែនាំ",allQuizzes:"សំណួរទាំងអស់",allStories:"រឿងទាំងអស់",plays:"ដង",edit:"កែសម្រួល",play:"លេងសំណួរ",read:"អានរឿង",delete:"លុប",save:"រក្សាទុក",cancel:"បោះបង់",title:"ចំណងជើង",subject:"មុខវិជ្ជា",difficulty:"កម្រិត",description:"ការពិពណ៌នា",questions:"សំណួរ",addQuestion:"＋ បន្ថែមសំណួរ",question:"សំណួរ",choices:"ជម្រើសចម្លើយ",correct:"ចម្លើយត្រឹមត្រូវ",author:"អ្នកនិពន្ធ",content:"អត្ថបទរឿង",date:"កាលបរិច្ឆេទ",newQuiz:"បង្កើតសំណួរ",editQuiz:"កែសម្រួលសំណួរ",newStory:"ចែករំលែករឿង",editStory:"កែសម្រួលរឿង",empty:"មិនទាន់មានទិន្នន័យទេ។",confirmDelete:"លុបធាតុនេះមែនទេ?",saved:"បានរក្សាទុកការកែប្រែ!",added:"បានបង្កើតដោយជោគជ័យ!",points:"ពិន្ទុ",quizCount:"សំណួរ",storyCount:"រឿង"},
+zh:{home:"⌂ 首页",library:"▤ 测验库",stories:"♡ 故事",mywork:"▧ 我的作品",createQuiz:"创建测验",createStory:"分享故事",welcome:"欢迎回来！",subtitle:"每天学习一点点，积累成大进步。",hero:"保持好奇，继续学习。",heroSub:"选择测验、阅读故事，不断成长。",quizzes:"精选测验",allQuizzes:"所有测验",allStories:"所有故事",plays:"次",edit:"编辑",play:"开始测验",read:"阅读故事",delete:"删除",save:"保存更改",cancel:"取消",title:"标题",subject:"科目",difficulty:"难度",description:"描述",questions:"问题",addQuestion:"＋ 添加问题",question:"问题",choices:"答案选项",correct:"正确答案",author:"作者",content:"故事内容",date:"日期",newQuiz:"创建测验",editQuiz:"编辑测验",newStory:"分享故事",editStory:"编辑故事",empty:"这里还没有内容。",confirmDelete:"删除此项目？",saved:"更改已保存！",added:"创建成功！",points:"积分",quizCount:"测验",storyCount:"故事"}
 };
-let state = readState();
-let activePage = "home";
-let libraryFilter = "All quizzes";
-let storiesFilter = "All stories";
-let searchQuery = "";
-let toastTimeout;
-
-function persist() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(state));
-  } catch (error) {
-    console.error("Could not save Edushare data.", error);
-    showToast("Your browser couldn't save this change.");
-  }
+let state={quizzes:[],stories:[],points:0,played:[],saved:[]};
+try{
+ const old=JSON.parse(localStorage.getItem("edushare-state-v1")||"null");
+ if(old){state={...state,...old};}
+ else {const newer=JSON.parse(localStorage.getItem("edushare-rebuild-v1")||"null");if(newer)state={...state,...newer};}
+}catch(e){console.warn("Could not load saved data",e)}
+let page="home",quizSession=null,toastTimer=null;
+const $=s=>document.querySelector(s);
+const tr=k=>(translations[$("#language")?.value||"en"]||translations.en)[k]||translations.en[k]||k;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const allQuizzes=()=>[...state.quizzes,...starterQuizzes];
+const allStories=()=>[...state.stories,...starterStories];
+const getQuiz=id=>allQuizzes().find(q=>q.id===id);
+const getStory=id=>allStories().find(s=>s.id===id);
+function persist(){localStorage.setItem("edushare-rebuild-v1",JSON.stringify(state));}
+function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2300)}
+function setPage(next){page=next;document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("#crumb").textContent=page==="my-work"?"My work":page[0].toUpperCase()+page.slice(1);render()}
+function quizCard(q){return `<article class="card"><div class="cover ${esc(q.subject.toLowerCase())}">✦</div><div class="meta"><span class="tag">${esc(q.subject)}</span><span>${esc(q.difficulty)}</span></div><h3>${esc(q.title)}</h3><p>${esc(q.description||"A quiz to test what you know.")}</p><div class="meta"><span>${q.questions.length} ${tr("questions").toLowerCase()} · ${Number(q.plays||0)} ${tr("plays")}</span><span>${esc(q.author||"You")}</span></div><div class="actions"><button class="btn primary" data-action="play-quiz" data-id="${esc(q.id)}">${tr("play")}</button><button class="btn secondary" data-action="edit-quiz" data-id="${esc(q.id)}">${tr("edit")}</button></div></article>`}
+function storyCard(s){return `<article class="story"><div class="meta"><span class="tag">${esc(s.subject||"General")}</span><span>${esc(s.date||"")}</span></div><h3>${esc(s.title)}</h3><div class="muted">${esc(s.author||"You")}</div><p>${esc(s.content)}</p><div class="actions"><button class="btn secondary" data-action="read-story" data-id="${esc(s.id)}">${tr("read")}</button><button class="btn secondary" data-action="edit-story" data-id="${esc(s.id)}">${tr("edit")}</button></div></article>`}
+function render(){
+ const content=$("#content");
+ if(page==="stories"){content.innerHTML=`<div class="welcome"><div><h1>${tr("allStories")}</h1><p>Ideas, memories, and learning moments shared by everyone.</p></div><button class="btn primary" data-action="new-story">＋ ${tr("createStory")}</button></div><div class="story-grid">${allStories().map(storyCard).join("")||`<div class="empty">${tr("empty")}</div>`}</div>`;return}
+ if(page==="library"||page==="my-work"){const items=page==="my-work"?state.quizzes:allQuizzes();content.innerHTML=`<div class="welcome"><div><h1>${page==="my-work"?"My work":tr("allQuizzes")}</h1><p>Explore, create, and improve your quizzes.</p></div><button class="btn primary" data-action="new-quiz">＋ ${tr("createQuiz")}</button></div><div class="grid">${items.map(quizCard).join("")||`<div class="empty">${tr("empty")}</div>`}</div>`;return}
+ content.innerHTML=`<div class="welcome"><div><h1>${tr("welcome")} ✨</h1><p>${tr("subtitle")}</p></div><button class="btn secondary" data-action="new-story">＋ ${tr("createStory")}</button></div><section class="hero"><h2>${tr("hero")}</h2><p>${tr("heroSub")}</p></section><div class="stats"><div class="stat"><strong>${allQuizzes().length}</strong><span>${tr("quizCount")}</span></div><div class="stat"><strong>${allStories().length}</strong><span>${tr("storyCount")}</span></div><div class="stat"><strong>${state.points||0}</strong><span>${tr("points")}</span></div></div><div class="section-head"><h2>${tr("quizzes")}</h2><button class="btn secondary" data-page="library">${tr("allQuizzes")} →</button></div><div class="grid">${allQuizzes().slice(0,6).map(quizCard).join("")}</div><div class="section-head"><h2>${tr("allStories")}</h2><button class="btn secondary" data-page="stories">${tr("allStories")} →</button></div><div class="story-grid">${allStories().slice(0,2).map(storyCard).join("")}</div>`;
 }
-function safeQuizImage(image) {
-  return typeof image === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image) ? image : "";
+function openModal(html,small=false){$("#modal").className="modal"+(small?" small":"");$("#modal").innerHTML=html;$("#backdrop").classList.add("open")}
+function closeModal(){$("#backdrop").classList.remove("open");$("#modal").innerHTML=""}
+function quizEditor(id=null){
+ const q=id?getQuiz(id):null;if(id&&!q)return;
+ const editable=q?{...q,questions:q.questions.map(x=>({...x,options:[...(x.options||[]) ]}))}:{id:"quiz-"+Date.now(),title:"",subject:"Science",difficulty:"Easy",author:"You",description:"",plays:0,questions:[{prompt:"",options:["","","",""],answer:0}]};
+ const questionHTML=(item,i)=>`<section class="qbox" data-q-index="${i}"><div class="qhead"><span>${tr("question")} ${i+1}</span><button class="btn danger" type="button" data-remove-question="${i}">Remove</button></div><div class="field"><label>${tr("question")}</label><textarea data-q-prompt="${i}" required maxlength="180">${esc(item.prompt)}</textarea></div><div class="options">${item.options.map((v,j)=>`<div class="field"><label>${tr("choices")} ${j+1}</label><input data-q-option="${i}-${j}" value="${esc(v)}" required maxlength="100"></div>`).join("")}</div><div class="row"><div class="field"><label>${tr("correct")}</label><select data-q-answer="${i}">${item.options.map((v,j)=>`<option value="${j}" ${Number(item.answer)===j?"selected":""}>${j+1}. ${esc(v||"Option "+(j+1))}</option>`).join("")}</select></div><div class="field"><label>Number of choices</label><select data-q-count="${i}">${[2,3,4,5,6,7,8].map(n=>`<option value="${n}" ${item.options.length===n?"selected":""}>${n}</option>`).join("")}</select></div></div></section>`;
+ openModal(`<div class="modal-head"><div><div class="meta">EDUSHARE · QUIZ EDITOR</div><h2>${q?tr("editQuiz"):tr("newQuiz")}</h2><p>Edit every detail, question, option, and answer.</p></div><button class="close" data-action="close">×</button></div><form id="quizForm"><div class="row"><div class="field"><label>${tr("title")}</label><input name="title" required maxlength="70" value="${esc(editable.title)}"></div><div class="field"><label>${tr("subject")}</label><input name="subject" required maxlength="40" value="${esc(editable.subject)}"></div></div><div class="row"><div class="field"><label>${tr("difficulty")}</label><select name="difficulty"><option ${editable.difficulty==="Easy"?"selected":""}>Easy</option><option ${editable.difficulty==="Medium"?"selected":""}>Medium</option><option ${editable.difficulty==="Hard"?"selected":""}>Hard</option></select></div><div class="field"><label>${tr("author")}</label><input name="author" maxlength="50" value="${esc(editable.author)}"></div></div><div class="field"><label>${tr("description")}</label><textarea name="description" maxlength="180">${esc(editable.description)}</textarea></div><div class="section-head"><h3>${tr("questions")}</h3><button class="btn secondary" type="button" id="addQuestion">${tr("addQuestion")}</button></div><div id="questionEditor">${editable.questions.map(questionHTML).join("")}</div><div class="modal-foot"><button class="btn secondary" type="button" data-action="close">${tr("cancel")}</button><button class="btn primary" type="submit">${tr("save")}</button></div></form>`);
+ const editor=$("#questionEditor");
+ function collectQuestions(){return [...editor.querySelectorAll(".qbox")].map((box,i)=>({prompt:box.querySelector(`[data-q-prompt="${i}"]`)?.value||"",options:[...box.querySelectorAll(`[data-q-option^="${i}-"]`)].map(x=>x.value),answer:Number(box.querySelector(`[data-q-answer="${i}"]`)?.value||0)}))}
+ function refreshQuestions(){const values=collectQuestions();editor.innerHTML=values.map(questionHTML).join("")}
+ $("#addQuestion").addEventListener("click",()=>{const values=collectQuestions();values.push({prompt:"",options:["","","",""],answer:0});editor.innerHTML=values.map(questionHTML).join("")});
+ editor.addEventListener("click",e=>{const b=e.target.closest("[data-remove-question]");if(!b)return;const values=collectQuestions();if(values.length===1){toast("A quiz needs at least one question.");return}values.splice(Number(b.dataset.removeQuestion),1);editor.innerHTML=values.map(questionHTML).join("")});
+ editor.addEventListener("change",e=>{if(e.target.matches("[data-q-count]")){const values=collectQuestions(),i=Number(e.target.dataset.qCount),n=Number(e.target.value);while(values[i].options.length<n)values[i].options.push("");values[i].options.length=n;if(values[i].answer>=n)values[i].answer=0;editor.innerHTML=values.map(questionHTML).join("")}});
+ editor.addEventListener("input",e=>{if(e.target.matches("[data-q-option]")){const [i]=e.target.dataset.qOption.split("-").map(Number);const sel=editor.querySelector(`[data-q-answer="${i}"]`);const opts=[...editor.querySelectorAll(`[data-q-option^="${i}-"]`)];if(sel)sel.innerHTML=opts.map((o,j)=>`<option value="${j}" ${Number(sel.value)===j?"selected":""}>${j+1}. ${esc(o.value||"Option "+(j+1))}</option>`).join("")}});
+ $("#quizForm").addEventListener("submit",e=>{e.preventDefault();const form=new FormData(e.currentTarget),questions=collectQuestions();if(!questions.length||questions.some(x=>!x.prompt.trim()||x.options.length<2||x.options.some(o=>!o.trim()))){toast("Fill in every question and answer choice.");return}const updated={...editable,title:String(form.get("title")).trim(),subject:String(form.get("subject")).trim(),difficulty:String(form.get("difficulty")),author:String(form.get("author")||"You").trim(),description:String(form.get("description")||"").trim(),questions};if(q){const index=state.quizzes.findIndex(x=>x.id===q.id);if(index>=0)state.quizzes[index]=updated;else state.quizzes.unshift(updated)}else state.quizzes.unshift(updated);persist();closeModal();render();toast(tr(q?"saved":"added"))});
 }
-async function optimizeQuizImage(file) {
-  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
-  if (file.size > 8 * 1024 * 1024) throw new Error("Choose an image smaller than 8 MB.");
-  const bitmap = await createImageBitmap(file);
-  try {
-    const scale = Math.min(1, 720 / bitmap.width, 480 / bitmap.height);
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Your browser could not prepare this image.");
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    for (const quality of [0.78, 0.66, 0.54, 0.42, 0.3]) {
-      const image = canvas.toDataURL("image/jpeg", quality);
-      if (image.length <= 22000) return image;
-    }
-    throw new Error("This image is too detailed to fit in a shareable quiz. Try a smaller image.");
-  } finally {
-    bitmap.close();
-  }
+function storyEditor(id=null){const s=id?getStory(id):null;if(id&&!s)return;const item=s?{...s}:{id:"story-"+Date.now(),title:"",subject:"General",author:"You",content:"",date:new Date().toLocaleDateString()};openModal(`<div class="modal-head"><div><div class="meta">EDUSHARE · STORY EDITOR</div><h2>${s?tr("editStory"):tr("newStory")}</h2><p>You can change every part of this story.</p></div><button class="close" data-action="close">×</button></div><form id="storyForm"><div class="row"><div class="field"><label>${tr("title")}</label><input name="title" required maxlength="100" value="${esc(item.title)}"></div><div class="field"><label>${tr("subject")}</label><input name="subject" maxlength="40" value="${esc(item.subject)}"></div></div><div class="row"><div class="field"><label>${tr("author")}</label><input name="author" maxlength="50" value="${esc(item.author)}"></div><div class="field"><label>${tr("date")}</label><input name="date" maxlength="40" value="${esc(item.date)}"></div></div><div class="field"><label>${tr("content")}</label><textarea name="content" required maxlength="10000" style="min-height:220px">${esc(item.content)}</textarea></div><div class="modal-foot"><button class="btn secondary" type="button" data-action="close">${tr("cancel")}</button><button class="btn primary" type="submit">${tr("save")}</button></div></form>`);$("#storyForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget),updated={...item,title:String(f.get("title")).trim(),subject:String(f.get("subject")||"General").trim(),author:String(f.get("author")||"You").trim(),date:String(f.get("date")||""),content:String(f.get("content")).trim()};if(s){const i=state.stories.findIndex(x=>x.id===s.id);if(i>=0)state.stories[i]=updated;else state.stories.unshift(updated)}else state.stories.unshift(updated);persist();closeModal();render();toast(tr(s?"saved":"added"))})}
+function readStory(id){const s=getStory(id);if(!s)return;openModal(`<div class="modal-head"><div><span class="tag">${esc(s.subject)}</span><h2>${esc(s.title)}</h2><p>${esc(s.author)} · ${esc(s.date)}</p></div><button class="close" data-action="close">×</button></div><p style="white-space:pre-wrap;line-height:1.8">${esc(s.content)}</p><div class="modal-foot"><button class="btn secondary" data-action="close">${tr("cancel")}</button><button class="btn primary" data-action="edit-story" data-id="${esc(s.id)}">${tr("edit")}</button></div>`,true)}
+function startQuiz(id){const q=getQuiz(id);if(!q)return;quizSession={quiz:q,index:0,score:0,locked:false};q.plays=(q.plays||0)+1;renderQuestion()}
+function renderQuestion(){const s=quizSession,q=s.quiz,question=q.questions[s.index];if(!question){const total=q.questions.length;state.points+=s.score*10;persist();openModal(`<div class="result-panel" style="text-align:center;padding:25px"><div style="font-size:42px">🏆</div><h2>Quiz completed!</h2><p>You got ${s.score} out of ${total} correct.</p><h1>${Math.round(s.score/total*100)}%</h1><div class="modal-foot"><button class="btn primary" data-action="close">Done</button></div></div>`,true);quizSession=null;return}
+ openModal(`<div class="modal-head"><div><div class="meta">QUESTION ${s.index+1} OF ${q.questions.length}</div><h2>${esc(q.title)}</h2></div><button class="close" data-action="close">×</button></div><p class="play-question">${esc(question.prompt)}</p><div class="answers">${question.options.map((o,i)=>`<button class="answer" data-answer="${i}">${esc(o)}</button>`).join("")}</div><p id="feedback" class="muted" style="margin-top:18px;min-height:20px"></p><div class="modal-foot"><button class="btn primary" id="nextQuestion" disabled>${s.index===q.questions.length-1?"Finish":"Next question"}</button></div>`,true);
+ $("#modal").querySelectorAll("[data-answer]").forEach(btn=>btn.addEventListener("click",()=>{if(s.locked)return;s.locked=true;const chosen=Number(btn.dataset.answer),correct=Number(question.answer);if(chosen===correct){s.score++;$("#feedback").textContent="✓ That's right!";btn.classList.add("correct")}else{$("#feedback").textContent="Not quite. The correct answer is: "+question.options[correct];btn.classList.add("wrong");$("#modal").querySelectorAll("[data-answer]")[correct].classList.add("correct")}$("#modal").querySelectorAll("[data-answer]").forEach(b=>b.disabled=true);$("#nextQuestion").disabled=false}));
+ $("#nextQuestion").addEventListener("click",()=>{s.index++;s.locked=false;renderQuestion()});
 }
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-}
-function allQuizzes() { return [...state.quizzes, ...starterQuizzes]; }
-function allStories() { return [...state.stories, ...starterStories]; }
-function getQuiz(id) { return allQuizzes().find(quiz => quiz.id === id); }
-function encodeQuiz(quiz) {
-  const bytes = new TextEncoder().encode(JSON.stringify(quiz));
-  let binary = "";
-  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-function decodeQuiz(encoded) {
-  if (!encoded || encoded.length > 80000) throw new Error("This quiz link is too large or invalid.");
-  const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
-  const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
-  const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-  const quiz = JSON.parse(new TextDecoder().decode(bytes));
-  const validTypes = ["multiple-choice", "true-false", "multi-select", "short-answer"];
-  const validQuestion = question => {
-    if (!question || typeof question.prompt !== "string" || !question.prompt.trim() || question.prompt.length > 180) return false;
-    if (question.image && (typeof question.image !== "string" || question.image.length > 22000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(question.image))) return false;
-    const type = question.type || "multiple-choice";
-    if (!validTypes.includes(type)) return false;
-    if (type === "true-false") return question.answer === 0 || question.answer === 1;
-    if (type === "short-answer") return typeof question.answerText === "string" && question.answerText.trim().length > 0 && question.answerText.length <= 100;
-    if (!Array.isArray(question.options) || question.options.length < 2 || question.options.length > 8 || question.options.some(option => typeof option !== "string" || !option.trim() || option.length > 100)) return false;
-    if (type === "multi-select") return Array.isArray(question.answer) && question.answer.length > 0 &&
-      new Set(question.answer).size === question.answer.length &&
-      question.answer.every(answer => Number.isInteger(answer) && answer >= 0 && answer < question.options.length);
-    return Number.isInteger(question.answer) && question.answer >= 0 && question.answer < question.options.length;
-  };
-  if (!quiz || typeof quiz.title !== "string" || !quiz.title.trim() || quiz.title.length > 70 ||
-      typeof quiz.subject !== "string" || quiz.subject.length > 40 ||
-      !["Easy", "Medium", "Hard"].includes(quiz.difficulty) ||
-      !Array.isArray(quiz.questions) || quiz.questions.length < 1 || quiz.questions.length > 100 ||
-      !quiz.questions.every(validQuestion)) {
-    throw new Error("This shared quiz link doesn't contain a valid quiz.");
-  }
-  return {
-    id: `shared-${String(quiz.id || "quiz").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80)}`,
-    title: quiz.title.trim(),
-    subject: quiz.subject,
-    difficulty: quiz.difficulty,
-    author: typeof quiz.author === "string" && quiz.author.trim() ? quiz.author.slice(0, 50) : "A learner",
-    initials: typeof quiz.initials === "string" ? quiz.initials.slice(0, 3) : "L",
-    plays: 0,
-    description: typeof quiz.description === "string" ? quiz.description.slice(0, 180) : "",
-    questions: quiz.questions.map(question => ({ ...question, type: question.type || "multiple-choice" }))
-  };
-}
-function removeShareHash() {
-  history.replaceState(null, "", `${location.pathname}${location.search}`);
-}
-function openSharedQuiz(quiz) {
-  openModal(`<div class="modal-header"><div><div class="eyebrow">A QUIZ WAS SHARED WITH YOU</div><h2>${escapeHTML(quiz.title)}</h2><p>By ${escapeHTML(quiz.author)} · ${escapeHTML(quiz.subject)} · ${quiz.questions.length} questions</p></div><button class="close-modal" aria-label="Close">×</button></div><div class="card-top" style="justify-content:flex-start"><span class="difficulty ${difficultyClass(quiz.difficulty)}">${escapeHTML(quiz.difficulty)}</span></div><p class="shared-quiz-copy">${escapeHTML(quiz.description || "Open this quiz and see what you know.")}</p><div class="modal-footer"><button class="button button-secondary close-modal">Maybe later</button><button class="button button-primary" id="play-shared-quiz">Play quiz →</button></div>`);
-  document.querySelector("#play-shared-quiz").addEventListener("click", () => {
-    closeModal();
-    startQuiz(quiz.id);
-  });
-}
-function importQuizFromShareLink() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  const encoded = params.get("quiz");
-  if (!encoded) return;
-  removeShareHash();
-  try {
-    const quiz = decodeQuiz(encoded);
-    const existingQuiz = state.quizzes.find(item => item.id === quiz.id);
-    if (existingQuiz) Object.assign(existingQuiz, quiz);
-    else state.quizzes.unshift(quiz);
-    persist();
-    activePage = "library";
-    libraryFilter = "All quizzes";
-    renderPage();
-    openSharedQuiz(quiz);
-  } catch (error) {
-    console.error("Could not open shared Edushare quiz.", error);
-    showToast(error instanceof Error ? error.message : "This shared quiz link is invalid.");
-  }
-}
-async function shareQuiz(id) {
-  const quiz = getQuiz(id);
-  if (!quiz) { showToast("This quiz could not be found."); return; }
-  let url;
-  try {
-    const encoded = encodeQuiz(quiz);
-    if (encoded.length > 80000) {
-      showToast("This quiz is too large to share as a link. Try sharing a shorter quiz.");
-      return;
-    }
-    url = `${location.origin}${location.pathname}#quiz=${encoded}`;
-  } catch (error) {
-    console.error("Could not create Edushare quiz link.", error);
-    showToast("Could not create a link for this quiz.");
-    return;
-  }
-  const shareData = { title: `${quiz.title} · Edushare`, text: `Try this ${quiz.difficulty.toLowerCase()} ${quiz.subject} quiz on Edushare:`, url };
-  if (typeof navigator.share === "function") {
-    try {
-      await navigator.share(shareData);
-      return;
-    } catch (error) {
-      if (error.name === "AbortError") return;
-      console.error("The device share sheet failed; trying clipboard instead.", error);
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    showToast("Quiz link copied. Paste it into any app to share!");
-  } catch (error) {
-    console.error("Could not copy Edushare quiz link.", error);
-    openModal(`<div class="modal-header"><div><div class="eyebrow">SHARE THIS QUIZ</div><h2>${escapeHTML(quiz.title)}</h2><p>Copy this link and paste it into a message or any app.</p></div><button class="close-modal" aria-label="Close">×</button></div><div class="form-field"><label for="share-url">Quiz link</label><input id="share-url" readonly value="${escapeHTML(url)}"></div><div class="modal-footer"><button class="button button-secondary close-modal">Close</button><button class="button button-primary" id="select-share-url">Select link</button></div>`);
-    const input = document.querySelector("#share-url");
-    input.focus();
-    input.select();
-    document.querySelector("#select-share-url").addEventListener("click", () => { input.focus(); input.select(); showToast("Link selected. Copy it to share!"); });
-  }
-}
-function showToast(message) {
-  const toast = document.querySelector("#toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => toast.classList.remove("show"), 2500);
-}
-function difficultyClass(difficulty) { return difficulty.toLowerCase(); }
-function coverClass(subject) {
-  const key = subject.toLowerCase();
-  return `cover-${["science", "history", "language", "math", "nature", "literature"].includes(key) ? key : "science"}`;
-}
-  function renderCard(quiz) {
-  const isSaved = state.saved.includes(quiz.id);
-  const isOwn = quiz.author === "You";
+document.addEventListener("click",e=>{const pageBtn=e.target.closest("[data-page]");if(pageBtn){e.preventDefault();setPage(pageBtn.dataset.page);return}const b=e.target.closest("[data-action]");if(!b)return;const {action,id}=b.dataset;if(action==="close"){closeModal();return}if(action==="new-quiz"){quizEditor();return}if(action==="edit-quiz"){quizEditor(id);return}if(action==="new-story"){storyEditor();return}if(action==="edit-story"){closeModal();storyEditor(id);return}if(action==="read-story"){readStory(id);return}if(action==="play-quiz"){startQuiz(id);return}if(action==="delete-quiz"||action==="delete-story"){if(!confirm(tr("confirmDelete")))return;const key=action==="delete-quiz"?"quizzes":"stories";state[key]=state[key].filter(x=>x.id!==id);persist();render();toast(tr("saved"))}});
+$("#createQuiz").addEventListener("click",()=>quizEditor());
+$("#language").addEventListener("change",()=>{document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;el.textContent=tr(key)});render()});
+document.addEventListener("click",e=>{const close=e.target.closest(".close");if(close)closeModal()});
+$("#backdrop").addEventListener("click",e=>{if(e.target.id==="backdrop")closeModal()});
+render();
+</script>
+</body>
+</html>'''
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created {path} ({path.stat().st_size:,} bytes)")
 
-  return `<article class="quiz-card">
-    <div class="quiz-cover ${coverClass(quiz.subject)}">
-      <span class="cover-label">${escapeHTML(quiz.subject)}</span>
-      <span class="cover-mark">${escapeHTML(quiz.subject.slice(0, 1))}</span>
-    </div>
-    <div class="card-top">
-      <span class="subject-label">${escapeHTML(quiz.subject)}</span>
-      <span class="difficulty">${escapeHTML(quiz.difficulty)}</span>
-    </div>
-    <h3>${escapeHTML(quiz.title)}</h3>
-    <p>${escapeHTML(quiz.description || "")}</p>
-    <div class="card-actions">
-      <button class="play-card" data-play="${escapeHTML(quiz.id)}">Play quiz →</button>
-      ${isOwn ? `<button class="button button-secondary" data-edit-quiz="${escapeHTML(quiz.id)}">✏️ Edit</button>` : ""}
-      <button class="share-button" data-share="${escapeHTML(quiz.id)}">↗</button>
-      <button class="save-button" data-save="${escapeHTML(quiz.id)}">${isSaved ? "♥" : "♡"}</button>
-    </div>
-  </article>`;
-}
-function renderHome() {
-  const quizzes = allQuizzes().slice(0, 3);
-  const story = allStories()[0];
-  const now = new Date();
-  const dateLabel = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" }).format(now).toUpperCase();
-  const greeting = now.getHours() < 12 ? "Good morning" : now.getHours() < 18 ? "Good afternoon" : "Good evening";
-  return `<section class="welcome-row"><div class="welcome-copy"><div class="eyebrow">${dateLabel}</div><h1>${greeting}, learner <span>✦</span></h1><p>Ready for a quick brain boost? Pick a quiz and play your way to a new “aha!”</p></div><div class="streak-pill"><span>✦</span> <span><b>One quiz at a time</b> · keep learning</span></div></section>
-    <section class="hero-card"><div class="hero-copy"><div class="eyebrow">YOUR NEXT LITTLE WIN</div><h2>Pick a quiz. Trust your gut. Get your game on.</h2><p>Quick questions, satisfying points, and new things to know. Ready, set, learn!</p><button class="hero-cta" data-page="library">Let’s play <span>→</span></button></div><div class="hero-art" aria-hidden="true"><div class="art-sun"></div><span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✳</span><div class="art-book book-back"></div><div class="art-book book-front"></div></div><div class="hero-sticker hero-sticker-one" aria-hidden="true">BRAIN<br>POWER</div><div class="hero-sticker hero-sticker-two" aria-hidden="true">✦</div></section>
-    <section class="stats-row"><div class="stat-card"><span class="stat-icon mint">▤</span><div><div class="stat-number">${state.played.length}</div><div class="stat-label">Quizzes completed</div></div></div><div class="stat-card"><span class="stat-icon gold">✧</span><div><div class="stat-number">${state.points.toLocaleString()}</div><div class="stat-label">Points earned</div></div></div><div class="stat-card"><span class="stat-icon blue">✎</span><div><div class="stat-number">${state.quizzes.length}</div><div class="stat-label">Quizzes created</div></div></div></section>
-    <section><div class="section-heading"><h2>Picked for curious minds</h2><button class="subtle-link" data-page="library">Explore all quizzes →</button></div><div class="quiz-grid">${quizzes.map(renderCard).join("")}</div></section>
-    <section class="story-feature"><div><div class="eyebrow">FROM THE COMMUNITY</div><h2>Learning is full of little stories.</h2><p>Read how other curious minds found their “aha!” moment — or share one of your own.</p></div><button class="button button-primary button-small" data-page="stories">Read learner stories →</button><button class="featured-story-link" data-read-story="${escapeHTML(story.id)}"><span class="featured-story-icon">“</span><span><strong>${escapeHTML(story.title)}</strong><small>By ${escapeHTML(story.author)} · ${escapeHTML(story.subject)}</small></span><span class="story-arrow">→</span></button></section>`;
-}
-function renderLibrary() {
-  let quizzes = allQuizzes();
-  if (libraryFilter === "My work") quizzes = quizzes.filter(quiz => quiz.author === "You");
-  if (libraryFilter === "Saved") quizzes = quizzes.filter(quiz => state.saved.includes(quiz.id));
-  const query = searchQuery.trim().toLowerCase();
-  if (query) quizzes = quizzes.filter(quiz => `${quiz.title} ${quiz.subject} ${quiz.author} ${quiz.description || ""}`.toLowerCase().includes(query));
-  const tabs = ["All quizzes", "My work", "Saved"];
-  return `<section class="page-title-row"><div><div class="eyebrow">A WORLD OF IDEAS</div><h1>Quiz library</h1><p>Explore community-made quizzes or revisit your own creations.</p></div><button class="button button-primary button-small" id="create-inline">＋ Create a quiz</button></section>
-    <div class="library-tools"><label class="search-box"><span>⌕</span><input type="search" id="quiz-search" placeholder="Search subjects, topics, creators..." value="${escapeHTML(searchQuery)}" aria-label="Search quizzes"></label><div class="filter-tabs">${tabs.map(tab => `<button class="filter-tab ${libraryFilter === tab ? "active" : ""}" data-filter="${tab}">${tab}</button>`).join("")}</div></div>
-    ${quizzes.length ? `<div class="quiz-grid">${quizzes.map(renderCard).join("")}</div>` : `<div class="empty-state"><strong>${libraryFilter === "My work" ? "Your library starts here" : "No quizzes found"}</strong>${libraryFilter === "My work" ? "Create a quiz and share what you know with the community." : "Try a different search, or save a quiz to find it here."}<br>${libraryFilter === "My work" ? '<button class="button button-primary button-small" id="empty-create">＋ Create a quiz</button>' : ""}</div>`}`;
-}
-function renderStoryCard(story) {
-  const own = story.author === "You";
-  return `<article class="story-card"><div class="story-card-top"><span class="story-subject">${escapeHTML(story.subject)}</span><span class="story-date">${escapeHTML(story.date || "Shared recently")}</span></div><h2>${escapeHTML(story.title)}</h2><p>${escapeHTML(story.content)}</p><div class="story-card-footer"><div class="creator"><span class="avatar" style="background:${own ? "#e8a878" : "#739387"}">${escapeHTML(story.initials || "Y")}</span><span>${escapeHTML(story.author)}</span></div><button class="story-read-link" data-read-story="${escapeHTML(story.id)}">Read story <span>→</span></button></div></article>`;
-}
-function renderStories() {
-  const stories = allStories().filter(story => storiesFilter !== "My stories" || story.author === "You");
-  const tabs = ["All stories", "My stories"];
-  return `<section class="page-title-row"><div><div class="eyebrow">REAL PEOPLE, REAL “AHA!” MOMENTS</div><h1>Learner stories</h1><p>Little discoveries, study tips, and moments worth sharing.</p></div><button class="button button-primary button-small" id="create-story">＋ Share your story</button></section>
-    <div class="stories-intro"><span class="stories-intro-icon">✦</span><span>Everyone learns differently. A story from someone else might be the spark you need.</span></div>
-    <div class="library-tools story-tools"><div class="filter-tabs">${tabs.map(tab => `<button class="filter-tab ${storiesFilter === tab ? "active" : ""}" data-story-filter="${tab}">${tab}</button>`).join("")}</div><span class="story-count">${stories.length} ${stories.length === 1 ? "story" : "stories"}</span></div>
-    ${stories.length ? `<div class="stories-grid">${stories.map(renderStoryCard).join("")}</div>` : `<div class="empty-state"><strong>Your story starts here</strong>Share a learning moment, a study tip, or something that made you curious.<br><button class="button button-primary button-small" id="create-story-empty">＋ Share your story</button></div>`}`;
-}
-function renderPage() {
-  document.querySelector("#page-crumb").textContent = activePage === "home" ? "Home" : activePage === "library" ? "Quiz library" : activePage === "stories" ? "Stories" : "My work";
-  document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.page === activePage || (activePage === "my-work" && button.dataset.page === "my-work")));
-  document.querySelector("#library-count").textContent = allQuizzes().length;
-  document.querySelector("#page-content").innerHTML = activePage === "home" ? renderHome() : activePage === "stories" ? renderStories() : renderLibrary();
-}
-function openModal(content, className = "") {
-  const root = document.querySelector("#modal-root");
-  root.innerHTML = `<div class="quiz-modal-backdrop" data-backdrop><section class="modal ${className}" role="dialog" aria-modal="true">${content}</section></div>`;
-  root.querySelector(".close-modal")?.focus();
-}
-function closeModal() { document.querySelector("#modal-root").innerHTML = ""; }
-function answerFieldsMarkup(type) {
-  if (type === "true-false") {
-    return `<div class="form-field"><label>Correct answer</label><select name="answer"><option value="0">True</option><option value="1">False</option></select></div>`;
-  }
-  if (type === "short-answer") {
-    return `<div class="form-field"><label>Accepted correct answer</label><input required name="answer-text" maxlength="100" placeholder="Type the answer learners should enter"></div>`;
-  }
-  const multi = type === "multi-select";
-  const names = ["A", "B", "C", "D"];
-  const placeholders = ["First option", "Second option", "Third option", "Fourth option"];
-  const choices = names.map((name, index) => `<div class="form-field"><label>Answer option ${name}</label><input required name="option" maxlength="100" placeholder="${placeholders[index]}"></div>`).join("");
-  const selector = multi
-    ? `<fieldset class="correct-answers-field"><legend>Choose all correct answers</legend>${names.map((name, index) => `<label><input type="checkbox" name="correct-option" value="${index}"> ${name}</label>`).join("")}</fieldset>`
-    : `<div class="form-field"><label>Correct answer</label><select name="answer"><option value="0">A — first option</option><option value="1">B — second option</option><option value="2">C — third option</option><option value="3">D — fourth option</option></select></div>`;
-  return `<div class="question-options">${choices}</div>${selector}`;
-}
-function questionBlock(index, type = "multiple-choice") {
-  return `<div class="question-block" data-question-block><button type="button" class="question-remove" data-remove-question aria-label="Remove question">×</button><div class="form-field"><label>Question ${index + 1}</label><input required name="prompt" placeholder="What would you like to ask?" maxlength="180"></div><div class="form-field"><label>Question style</label><select name="question-type" data-question-type><option value="multiple-choice" ${type === "multiple-choice" ? "selected" : ""}>Multiple choice</option><option value="true-false" ${type === "true-false" ? "selected" : ""}>True or false</option><option value="multi-select" ${type === "multi-select" ? "selected" : ""}>Select all that apply</option><option value="short-answer" ${type === "short-answer" ? "selected" : ""}>Short answer</option></select></div><div class="question-image-editor"><input type="file" data-question-image accept="image/png,image/jpeg,image/webp,image/gif" hidden><button type="button" class="image-upload-button" data-choose-image>▧ <span>Add question image</span></button><span class="image-upload-hint">Optional · JPEG, PNG, WebP or GIF · max 8 MB</span><div class="question-image-preview" data-image-preview hidden><img alt="Question image preview"><button type="button" data-remove-image>Remove image</button></div></div><div data-answer-fields>${answerFieldsMarkup(type)}</div></div>`;
-}
-function openCreateModal() {
-  openModal(`<div class="modal-header"><div><div class="eyebrow">SHARE WHAT YOU KNOW</div><h2>Create a quiz</h2><p>Make something fun, useful, and worth sharing.</p></div><button class="close-modal" aria-label="Close">×</button></div>
-    <form id="create-form"><div class="form-field"><label for="quiz-title">Quiz title</label><input id="quiz-title" name="title" required maxlength="70" placeholder="e.g. The science of sleep"></div>
-    <div class="form-row"><div class="form-field"><label for="quiz-subject">Subject</label><select id="quiz-subject" name="subject"><option>Science</option><option>History</option><option>Language</option><option>Math</option><option>Nature</option><option>Literature</option><option>Art</option><option>Technology</option><option>Other</option></select></div><div class="form-field"><label for="quiz-difficulty">Difficulty</label><select id="quiz-difficulty" name="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div></div>
-    <div class="form-field"><label for="quiz-description">A short description <span style="font-weight:400;color:#96a09c">(optional)</span></label><textarea id="quiz-description" name="description" maxlength="180" placeholder="What will learners discover?"></textarea></div>
-    <div class="question-builder"><div class="question-builder-title"><span>Questions</span><button type="button" class="add-question" id="add-question">＋ Add question</button></div><div id="question-list">${questionBlock(0)}</div></div>
-    <div class="modal-footer"><button type="button" class="button button-secondary close-modal">Cancel</button><button type="submit" class="button button-primary">Publish quiz <span>→</span></button></div></form>`);
-}
+     
 
-function editQuiz(quizId) {
-  const quiz = state.quizzes.find(q => q.id === quizId);
-  if (!quiz || quiz.author !== "You") return;
 
-  openCreateModal();
+   
+   
 
-  const form = document.querySelector("#create-form");
-  if (!form) return;
 
-  form.id = "edit-quiz-form";
-  form.dataset.editQuizId = quiz.id;
+ 
 
-  form.elements.title.value = quiz.title || "";
-  form.elements.subject.value = quiz.subject || "Other";
-  form.elements.difficulty.value = quiz.difficulty || "Beginner";
-  form.elements.description.value = quiz.description || "";
-
-  const submit = form.querySelector('button[type="submit"]');
-  if (submit) submit.textContent = "Save changes";
-
-  const list = form.querySelector("#question-list");
-  list.innerHTML = "";
-
-  (quiz.questions || []).forEach((question, index) => {
-    const type = question.type || "multiple-choice";
-
-    list.insertAdjacentHTML(
-      "beforeend",
-      questionBlock(index, type)
-    );
-
-    const block = list.lastElementChild;
-
-    block.querySelector('[name="prompt"]').value =
-      question.prompt || "";
-
-    block.querySelector("[data-question-type]").value = type;
-
-    block.querySelector("[data-answer-fields]").innerHTML =
-      answerFieldsMarkup(type);
-
-    if (type === "short-answer") {
-      block.querySelector('[name="answer-text"]').value =
-        question.answerText || "";
-
-    } else if (type === "multi-select") {
-      (question.options || []).forEach((option, i) => {
-        const input =
-          block.querySelectorAll('input[name="option"]')[i];
-        if (input) input.value = option;
-      });
-
-      (question.answer || []).forEach(answerIndex => {
-        const checkbox = block.querySelector(
-          `input[name="correct-option"][value="${answerIndex}"]`
-        );
-        if (checkbox) checkbox.checked = true;
-      });
-
-    } else if (type === "true-false") {
-      block.querySelector('[name="answer"]').value =
-        String(question.answer ?? 0);
-
-    } else {
-      (question.options || []).forEach((option, i) => {
-        const input =
-          block.querySelectorAll('input[name="option"]')[i];
-        if (input) input.value = option;
-      });
-
-      block.querySelector('[name="answer"]').value =
-        String(question.answer ?? 0);
-    }
-
-    if (question.image) {
-      block.dataset.imageData = question.image;
-
-      const preview = block.querySelector("[data-image-preview]");
-      preview.querySelector("img").src = question.image;
-      preview.hidden = false;
-
-      block.querySelector("[data-choose-image]").hidden = true;
-    }
-  });
-
-  if (!quiz.questions?.length) {
-    list.innerHTML = questionBlock(0);
-  } 
-function openCreateStoryModal() {
-  openModal(`<div class="modal-header"><div><div class="eyebrow">YOUR MOMENT MATTERS</div><h2>Share a learner story</h2><p>Tell us about a discovery, a helpful tip, or a moment that made learning click.</p></div><button class="close-modal" aria-label="Close">×</button></div>
-    <form id="create-story-form"><div class="form-field"><label for="story-title">Story title</label><input id="story-title" name="title" required maxlength="80" placeholder="Give your story a title"></div><div class="form-field"><label for="story-subject">Topic</label><select id="story-subject" name="subject"><option>Science</option><option>History</option><option>Language</option><option>Math</option><option>Nature</option><option>Literature</option><option>Art</option><option>Technology</option><option>Other</option></select></div><div class="form-field"><label for="story-content">Your story</label><textarea id="story-content" name="content" required minlength="20" maxlength="700" rows="6" placeholder="What happened? What did you learn?"></textarea><small class="story-form-hint">At least 20 characters. Stories you create are saved in this browser.</small></div><div class="modal-footer"><button type="button" class="button button-secondary close-modal">Cancel</button><button type="submit" class="button button-primary">Share story <span>→</span></button></div></form>`);
-}
-function openStory(storyId) {
-  const story = allStories().find(item => item.id === storyId);
-  if (!story) return;
-  openModal(`<div class="modal-header"><div><div class="eyebrow">${escapeHTML(story.subject)} · ${escapeHTML(story.date || "Shared recently")}</div><h2>${escapeHTML(story.title)}</h2><p>By ${escapeHTML(story.author)}</p></div><button class="close-modal" aria-label="Close story">×</button></div><div class="story-reader">${escapeHTML(story.content)}</div><div class="modal-footer"><button class="button button-secondary close-modal">Back to stories</button></div>`, "story-reader-modal");
-}
-let playSession = null;
-function startQuiz(id) {
-  const quiz = getQuiz(id);
-  if (!quiz || !quiz.questions.length) { showToast("This quiz doesn't have any questions yet."); return; }
-  playSession = { quiz, index: 0, score: 0, timerStart: Date.now(), answered: false, timer: null };
-  renderQuestion();
-}
-function renderQuestion() {
-  const session = playSession;
-  if (!session) return;
-  if (session.index >= session.quiz.questions.length) return showResults();
-  clearInterval(session.timer);
-  session.answered = false;
-  session.timerStart = Date.now();
-  const question = session.quiz.questions[session.index];
-  const type = question.type || "multiple-choice";
-  const options = type === "true-false" ? ["True", "False"] : question.options || [];
-  const image = safeQuizImage(question.image);
-  const answers = type === "short-answer"
-    ? `<div class="short-answer-row"><input id="short-answer-input" maxlength="100" placeholder="Type your answer..." aria-label="Your answer"><button class="button button-primary" data-submit-short>Submit answer</button></div>`
-    : type === "multi-select"
-      ? `<div class="answer-list">${options.map((option, index) => `<label class="answer-option multi-answer-option"><input type="checkbox" data-multi-answer value="${index}"><span><b>${String.fromCharCode(65 + index)}.</b> &nbsp;${escapeHTML(option)}</span></label>`).join("")}</div><button class="button button-primary submit-multi-answer" data-submit-multi>Check answers</button>`
-      : `<div class="answer-list">${options.map((option, index) => `<button class="answer-option" data-answer="${index}"><b>${type === "true-false" ? "" : `${String.fromCharCode(65 + index)}.`}</b> &nbsp;${escapeHTML(option)}</button>`).join("")}</div>`;
-  openModal(`<div class="modal-header"><div><div class="eyebrow">${escapeHTML(session.quiz.subject)} · ${escapeHTML(session.quiz.difficulty)}</div><h2>${escapeHTML(session.quiz.title)}</h2></div><button class="close-modal" aria-label="Exit quiz">×</button></div>
-    <div class="play-topline"><span>QUESTION ${session.index + 1} OF ${session.quiz.questions.length}</span><span class="play-timer" id="play-timer">10.0s · up to 1,000 points</span></div><div class="progress-track"><div class="progress-fill" style="width:${(session.index / session.quiz.questions.length) * 100}%"></div></div>
-    ${image ? `<img class="play-question-image" src="${image}" alt="Image for question ${session.index + 1}">` : ""}
-    <h3 class="play-question">${escapeHTML(question.prompt)}</h3>${answers}<div class="play-feedback" id="play-feedback" aria-live="polite"></div>`, "quiz-play-modal");
-  session.timer = setInterval(() => {
-    const elapsed = (Date.now() - session.timerStart) / 1000;
-    const remaining = Math.max(0, 10 - elapsed);
-    const timer = document.querySelector("#play-timer");
-    if (timer) timer.textContent = `${remaining.toFixed(1)}s · up to 1,000 points`;
-  }, 100);
-}
-function answerQuestion(selected) {
-  const session = playSession;
-  if (!session || session.answered) return;
-  session.answered = true;
-  clearInterval(session.timer);
-  const question = session.quiz.questions[session.index];
-  const type = question.type || "multiple-choice";
-  const correct = type === "short-answer"
-    ? normalizeAnswer(selected) === normalizeAnswer(question.answerText)
-    : type === "multi-select"
-      ? Array.isArray(selected) && Array.isArray(question.answer) && selected.length === question.answer.length && selected.every(index => question.answer.includes(index))
-      : selected === question.answer;
-  const elapsed = (Date.now() - session.timerStart) / 1000;
-  const earned = correct ? Math.round(500 + 500 * Math.max(0, 1 - elapsed / 10)) : 0;
-  if (correct) session.score += earned;
-  document.querySelectorAll(".answer-option").forEach((option, index) => {
-    if ("disabled" in option) option.disabled = true;
-    if (type === "multi-select") {
-      const correctOptions = Array.isArray(question.answer) ? question.answer : [];
-      if (correctOptions.includes(index)) option.classList.add("correct");
-      else if (selected.includes(index)) option.classList.add("incorrect");
-    } else if (type !== "short-answer") {
-      if (index === question.answer) option.classList.add("correct");
-      else if (index === selected) option.classList.add("incorrect");
-    }
-  });
-  const shortInput = document.querySelector("#short-answer-input");
-  if (shortInput) shortInput.disabled = true;
-  document.querySelectorAll("[data-multi-answer]").forEach(input => { input.disabled = true; });
-  document.querySelector("[data-submit-short], [data-submit-multi]")?.setAttribute("disabled", "disabled");
-  const feedback = document.querySelector("#play-feedback");
-  let rightAnswer = "";
-  if (!correct) {
-    if (type === "short-answer") rightAnswer = ` The answer was: ${question.answerText}.`;
-    else if (type === "multi-select") rightAnswer = ` Correct options: ${(question.answer || []).map(index => question.options[index]).join(", ")}.`;
-  }
-  feedback.textContent = correct ? `Correct! +${earned} points. Faster answers earn more.` : `Not quite — no points this time.${rightAnswer || " The right answer is highlighted."}`;
-  const nextButton = document.createElement("button");
-  nextButton.className = "button button-primary";
-  nextButton.style.cssText = "float:right;padding:8px 12px;font-size:10px";
-  nextButton.textContent = session.index + 1 === session.quiz.questions.length ? "See results →" : "Next question →";
-  nextButton.addEventListener("click", () => { session.index += 1; renderQuestion(); });
-  feedback.append(nextButton);
-}
-function normalizeAnswer(value) {
-  return String(value).trim().toLocaleLowerCase().replace(/[.!?,'"]/g, "").replace(/\s+/g, " ");
-}
-function showResults() {
-  clearInterval(playSession.timer);
-  state.points += playSession.score;
-  if (!state.played.includes(playSession.quiz.id)) state.played.push(playSession.quiz.id);
-  const quiz = state.quizzes.find(item => item.id === playSession.quiz.id);
-  if (quiz) quiz.plays = (quiz.plays || 0) + 1;
-  persist();
-  renderPage();
-  const score = playSession.score;
-  const quizTitle = playSession.quiz.title;
-  playSession = null;
-  openModal(`<div class="modal-header"><div><div class="eyebrow">QUIZ COMPLETE</div></div><button class="close-modal" aria-label="Close">×</button></div><div class="result-panel"><div class="result-medal">${score ? "✦" : "♡"}</div><h2>${score ? "Look at you, learning!" : "Every try teaches you something."}</h2><p>${escapeHTML(quizTitle)} · ${score ? "Your quick thinking paid off." : "No correct answers this time, but now you know more than before."}</p><div class="result-score">+${score.toLocaleString()}</div><div class="result-label">points earned this round</div><div class="modal-footer" style="justify-content:center;border:0"><button class="button button-primary" id="results-done">Back to learning</button></div></div>`);
-  document.querySelector("#results-done").addEventListener("click", closeModal);
-}
-document.addEventListener("click", event => {const editQuizButton = event.target.closest("[data-edit-quiz]");
-
-if (editQuizButton) {
-  alert("Edit button works!");
-  editQuiz(editQuizButton.dataset.editQuiz);
-  return;
-}
-  const pageButton = event.target.closest("[data-page]");
-  if (pageButton) { event.preventDefault(); activePage = pageButton.dataset.page; libraryFilter = activePage === "my-work" ? "My work" : "All quizzes"; searchQuery = ""; renderPage(); return; }
-  if (event.target.closest("#create-button, #create-inline, #empty-create")) { openCreateModal(); return; }
-  if (event.target.closest("#create-story, #create-story-empty")) { openCreateStoryModal(); return; }
-  const storyFilter = event.target.closest("[data-story-filter]");
-  if (storyFilter) { storiesFilter = storyFilter.dataset.storyFilter; activePage = "stories"; renderPage(); return; }
-  const storyLink = event.target.closest("[data-read-story]");
-  if (storyLink) { openStory(storyLink.dataset.readStory); return; }
-  const filter = event.target.closest("[data-filter]");
-  if (filter) { libraryFilter = filter.dataset.filter; activePage = "library"; renderPage(); return; }
-  const play = event.target.closest("[data-play]");
-  if (play) { startQuiz(play.dataset.play); return; }
-  const share = event.target.closest("[data-share]");
-  if (share) { shareQuiz(share.dataset.share); return; }
-  const save = event.target.closest("[data-save]");
-  if (save) {
-    const id = save.dataset.save;
-    state.saved = state.saved.includes(id) ? state.saved.filter(item => item !== id) : [...state.saved, id];
-    persist(); renderPage(); showToast(state.saved.includes(id) ? "Quiz saved to your library." : "Quiz removed from saved.");
-    return;
-  }
-  const answer = event.target.closest("[data-answer]");
-  if (answer) { answerQuestion(Number(answer.dataset.answer)); return; }
-  if (event.target.closest("[data-submit-short]")) {
-    const input = document.querySelector("#short-answer-input");
-    if (input?.value.trim()) answerQuestion(input.value);
-    else showToast("Type an answer before submitting.");
-    return;
-  }
-  if (event.target.closest("[data-submit-multi]")) {
-    const selected = [...document.querySelectorAll("[data-multi-answer]:checked")].map(input => Number(input.value));
-    if (selected.length) answerQuestion(selected);
-    else showToast("Select at least one answer.");
-    return;
-  }
-  if (event.target.closest(".close-modal") || event.target.matches("[data-backdrop]")) { clearInterval(playSession?.timer); playSession = null; closeModal(); return; }
-  if (event.target.closest("#add-question")) {
-    const count = document.querySelectorAll("[data-question-block]").length;
-    if (count >= 100) { showToast("A quiz can have up to 100 questions."); return; }
-    document.querySelector("#question-list").insertAdjacentHTML("beforeend", questionBlock(count));
-    return;
-  }
-  const chooseImage = event.target.closest("[data-choose-image]");
-  if (chooseImage) { chooseImage.closest(".question-image-editor").querySelector("[data-question-image]").click(); return; }
-  const removeImage = event.target.closest("[data-remove-image]");
-  if (removeImage) {
-    const editor = removeImage.closest(".question-image-editor");
-    const block = editor.closest("[data-question-block]");
-    delete block.dataset.imageData;
-    editor.querySelector("[data-question-image]").value = "";
-    editor.querySelector("[data-image-preview]").hidden = true;
-    editor.querySelector("[data-choose-image]").hidden = false;
-    return;
-  }
-  if (event.target.closest("[data-remove-question]")) {
-    const blocks = document.querySelectorAll("[data-question-block]");
-    if (blocks.length > 1) {
-      event.target.closest("[data-question-block]").remove();
-      document.querySelectorAll("[data-question-block]").forEach((block, index) => {
-        block.querySelector(".form-field label").textContent = `Question ${index + 1}`;
-      });
-    }
-    else showToast("A quiz needs at least one question.");
-  }
-});
-document.addEventListener("change", event => {
-  if (event.target.matches("[data-question-type]")) {
-    const fields = event.target.closest("[data-question-block]").querySelector("[data-answer-fields]");
-    fields.innerHTML = answerFieldsMarkup(event.target.value);
-    return;
-  }
-  if (event.target.matches("[data-question-image]")) {
-    const input = event.target;
-    const file = input.files?.[0];
-    if (!file) return;
-    const block = input.closest("[data-question-block]");
-    const editor = input.closest(".question-image-editor");
-    const uploadButton = editor.querySelector("[data-choose-image]");
-    block.dataset.imagePending = "true";
-    uploadButton.disabled = true;
-    uploadButton.querySelector("span").textContent = "Preparing image…";
-    optimizeQuizImage(file).then(image => {
-      block.dataset.imageData = image;
-      delete block.dataset.imagePending;
-      const preview = editor.querySelector("[data-image-preview]");
-      preview.querySelector("img").src = image;
-      preview.hidden = false;
-      uploadButton.hidden = true;
-    }).catch(error => {
-      console.error("Could not add question image.", error);
-      showToast(error instanceof Error ? error.message : "Could not add this image.");
-      delete block.dataset.imagePending;
-      input.value = "";
-      uploadButton.disabled = false;
-      uploadButton.querySelector("span").textContent = "Add question image";
-    });
-  }
-});
-document.addEventListener("input", event => {
-  if (event.target.id === "quiz-search") { const position = event.target.selectionStart; searchQuery = event.target.value; renderPage(); const input = document.querySelector("#quiz-search"); input.focus(); input.setSelectionRange(position, position); }
-});
-document.addEventListener("submit", event => {
-  if (event.target.id === "create-story-form") {
-    event.preventDefault();
-    const form = event.target;
-    const story = { id: `story-${Date.now()}`, title: form.elements.title.value.trim(), subject: form.elements.subject.value, content: form.elements.content.value.trim(), author: "You", initials: "Y", date: "Just now" };
-    if (story.content.length < 20) { showToast("Your story needs at least 20 characters."); return; }
-    state.stories.unshift(story);
-    persist();
-    closeModal();
-    activePage = "stories";
-    storiesFilter = "My stories";
-    renderPage();
-    showToast("Your story has been added to My stories.");
-    return;
-  }
-  if (
-  event.target.id !== "create-form" &&
-  event.target.id !== "edit-quiz-form"
-) return;
-  event.preventDefault();
-  const form = event.target;
-  const blocks = [...form.querySelectorAll("[data-question-block]")];
-  if (blocks.length > 100) { showToast("A quiz can have up to 100 questions."); return; }
-  if (blocks.some(block => block.dataset.imagePending === "true")) { showToast("Wait for your question images to finish preparing."); return; }
-  const questions = blocks.map(block => {
-    const type = block.querySelector("[data-question-type]").value;
-    const question = { type, prompt: block.querySelector('[name="prompt"]').value.trim() };
-    if (block.dataset.imageData) question.image = block.dataset.imageData;
-    if (type === "short-answer") question.answerText = block.querySelector('[name="answer-text"]').value.trim();
-    else if (type === "multi-select") {
-      question.options = [...block.querySelectorAll('input[name="option"]')].map(input => input.value.trim());
-      question.answer = [...block.querySelectorAll('input[name="correct-option"]:checked')].map(input => Number(input.value));
-    } else if (type === "true-false") {
-      question.answer = Number(block.querySelector('[name="answer"]').value);
-    } else {
-      question.options = [...block.querySelectorAll('input[name="option"]')].map(input => input.value.trim());
-      question.answer = Number(block.querySelector('[name="answer"]').value);
-    }
-    return question;
-  });
-  const invalidQuestion = questions.some(question => !question.prompt ||
-    (question.type === "short-answer" && !question.answerText) ||
-    (question.type === "multi-select" && (!question.options.every(Boolean) || !question.answer.length)) ||
-    (question.type === "multiple-choice" && !question.options.every(Boolean)));
-  if (invalidQuestion) { showToast("Complete each question, its answers, and the correct answer."); return; }
-
-  
-const title = form.elements.title.value.trim();
-
-if (!title) {
-  showToast("Add a quiz title first.");
-  return;
-}
-
-const isEditing = form.id === "edit-quiz-form";
-
-if (isEditing) {
-  const existingQuiz = state.quizzes.find(
-    q => q.id === form.dataset.editQuizId
-  );
-
-  if (!existingQuiz) {
-    showToast("Quiz not found.");
-    return;
-  }
-
-  existingQuiz.title = title;
-  existingQuiz.subject = form.elements.subject.value;
-  existingQuiz.difficulty = form.elements.difficulty.value;
-  existingQuiz.description = form.elements.description.value.trim();
-  existingQuiz.questions = questions;
-
-} else {
-  const quiz = {
-    id: `custom-${Date.now()}`,
-    title,
-    subject: form.elements.subject.value,
-    difficulty: form.elements.difficulty.value,
-    author: "You",
-    initials: "Y",
-    plays: 0,
-    description: form.elements.description.value.trim(),
-    questions
-  };
-
-  state.quizzes.unshift(quiz);
-}
-
-persist();
-closeModal();
-
-activePage = "library";
-libraryFilter = "My work";
-
-renderPage();
-
-showToast(
-  isEditing
-    ? "Your quiz and answers have been updated!"
-    : "Your quiz is published and ready to play!"
-);
-
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Enter" && event.target.id === "short-answer-input") {
-    event.preventDefault();
-    if (event.target.value.trim()) answerQuestion(event.target.value);
-    else showToast("Type an answer before submitting.");
-    return;
-  }
-  if (event.key === "Escape" && document.querySelector("#modal-root").innerHTML) { clearInterval(playSession?.timer); playSession = null; closeModal(); }
-});
-renderPage();
-importQuizFromShareLink();
-}
+   
