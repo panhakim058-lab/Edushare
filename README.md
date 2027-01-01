@@ -12,7 +12,19 @@ Edushare is a playful quiz app for creating, discovering, and playing learning q
 - Share any quiz to other apps with your device's share sheet, or copy a portable quiz link that recipients can open and play.
 - Browse learner stories, read full posts, and create your own learning story.
 - Save quizzes and keep your quizzes, stories, points, and play history in this browser.
-
+- Add a colorful language dropdown immediately beside the existing "Create a quiz" button in the topbar.
+Support these 12 languages:
+English
+Khmer
+Chinese (Simplified)
+Japanese
+Korean
+French
+Spanish
+Vietnamese
+German
+Russian
+Indonesian
 ## Run locally
 
 Serve this directory with any static web server, then open the served `index.html`. No build step or package installation is needed.
