@@ -554,5 +554,4 @@ document.addEventListener("keydown", event => {
 });
 renderPage();
 importQuizFromShareLink();
-<select id="languageSelector">
-  
+
