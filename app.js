@@ -555,16 +555,4 @@ document.addEventListener("keydown", event => {
 renderPage();
 importQuizFromShareLink();
 <select id="languageSelector">
-  <option value="en">🇬🇧 English</option>
-  <option value="km">🇰🇭 Khmer</option>
-  <option value="th">🇹🇭 Thai</option>
-  <option value="zh">🇨🇳 Chinese</option>
-  <option value="ja">🇯🇵 Japanese</option>
-  <option value="ko">🇰🇷 Korean</option>
-  <option value="fr">🇫🇷 French</option>
-  <option value="es">🇪🇸 Spanish</option>
-  <option value="vi">🇻🇳 Vietnamese</option>
-  <option value="de">🇩🇪 German</option>
-  <option value="ru">🇷🇺 Russian</option>
-  <option value="id">🇮🇩 Indonesian</option>
-</select>
+  
