@@ -25,6 +25,7 @@ Vietnamese
 German
 Russian
 Indonesian
+Hindi
 ## Run locally
 
 Serve this directory with any static web server, then open the served `index.html`. No build step or package installation is needed.
