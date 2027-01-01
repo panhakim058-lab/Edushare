@@ -297,6 +297,23 @@ function openCreateModal() {
     <div class="question-builder"><div class="question-builder-title"><span>Questions</span><button type="button" class="add-question" id="add-question">＋ Add question</button></div><div id="question-list">${questionBlock(0)}</div></div>
     <div class="modal-footer"><button type="button" class="button button-secondary close-modal">Cancel</button><button type="submit" class="button button-primary">Publish quiz <span>→</span></button></div></form>`);
 }
+function editQuiz(quizId) {
+  const quiz = state.quizzes.find(q => q.id === quizId);
+  if (!quiz || quiz.author !== "You") return;
+
+  const newTitle = prompt("Edit quiz title:", quiz.title);
+  if (newTitle === null) return;
+
+  const newDescription = prompt("Edit quiz description:", quiz.description || "");
+  if (newDescription === null) return;
+
+  quiz.title = newTitle.trim() || quiz.title;
+  quiz.description = newDescription.trim();
+
+  persist();
+  renderPage();
+  showToast("Quiz updated successfully!");
+}
 function openCreateStoryModal() {
   openModal(`<div class="modal-header"><div><div class="eyebrow">YOUR MOMENT MATTERS</div><h2>Share a learner story</h2><p>Tell us about a discovery, a helpful tip, or a moment that made learning click.</p></div><button class="close-modal" aria-label="Close">×</button></div>
     <form id="create-story-form"><div class="form-field"><label for="story-title">Story title</label><input id="story-title" name="title" required maxlength="80" placeholder="Give your story a title"></div><div class="form-field"><label for="story-subject">Topic</label><select id="story-subject" name="subject"><option>Science</option><option>History</option><option>Language</option><option>Math</option><option>Nature</option><option>Literature</option><option>Art</option><option>Technology</option><option>Other</option></select></div><div class="form-field"><label for="story-content">Your story</label><textarea id="story-content" name="content" required minlength="20" maxlength="700" rows="6" placeholder="What happened? What did you learn?"></textarea><small class="story-form-hint">At least 20 characters. Stories you create are saved in this browser.</small></div><div class="modal-footer"><button type="button" class="button button-secondary close-modal">Cancel</button><button type="submit" class="button button-primary">Share story <span>→</span></button></div></form>`);
