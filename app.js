@@ -613,7 +613,10 @@ document.addEventListener("submit", event => {
     showToast("Your story has been added to My stories.");
     return;
   }
-  if (event.target.id !== "create-form") return;
+  if (
+  event.target.id !== "create-form" &&
+  event.target.id !== "edit-quiz-form"
+) return;
   event.preventDefault();
   const form = event.target;
   const blocks = [...form.querySelectorAll("[data-question-block]")];
