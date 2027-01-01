@@ -651,7 +651,62 @@ document.addEventListener("submit", event => {
   activePage = "library";
   libraryFilter = "My work";
   renderPage();
-  showToast("Your quiz is published and ready to play!");
+  
+const title = form.elements.title.value.trim();
+
+if (!title) {
+  showToast("Add a quiz title first.");
+  return;
+}
+
+const isEditing = form.id === "edit-quiz-form";
+
+if (isEditing) {
+  const existingQuiz = state.quizzes.find(
+    q => q.id === form.dataset.editQuizId
+  );
+
+  if (!existingQuiz) {
+    showToast("Quiz not found.");
+    return;
+  }
+
+  existingQuiz.title = title;
+  existingQuiz.subject = form.elements.subject.value;
+  existingQuiz.difficulty = form.elements.difficulty.value;
+  existingQuiz.description = form.elements.description.value.trim();
+  existingQuiz.questions = questions;
+
+} else {
+  const quiz = {
+    id: `custom-${Date.now()}`,
+    title,
+    subject: form.elements.subject.value,
+    difficulty: form.elements.difficulty.value,
+    author: "You",
+    initials: "Y",
+    plays: 0,
+    description: form.elements.description.value.trim(),
+    questions
+  };
+
+  state.quizzes.unshift(quiz);
+}
+
+persist();
+closeModal();
+
+activePage = "library";
+libraryFilter = "My work";
+
+renderPage();
+
+showToast(
+  isEditing
+    ? "Your quiz and answers have been updated!"
+    : "Your quiz is published and ready to play!"
+);
+
 });
 document.addEventListener("keydown", event => {
   if (event.key === "Enter" && event.target.id === "short-answer-input") {
