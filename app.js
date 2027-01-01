@@ -200,15 +200,27 @@ function coverClass(subject) {
   const key = subject.toLowerCase();
   return `cover-${["science", "history", "language", "math", "nature", "literature"].includes(key) ? key : "science"}`;
 }
-function renderCard(quiz) {
+  function renderCard(quiz) {
   const isSaved = state.saved.includes(quiz.id);
   const isOwn = quiz.author === "You";
+
   return `<article class="quiz-card">
-    <div class="quiz-cover ${coverClass(quiz.subject)}"><span class="cover-label">${escapeHTML(quiz.subject)}</span><span class="cover-mark">${escapeHTML(quiz.subject.slice(0, 1))}</span></div>
-    <div class="card-top"><span class="subject-label">${escapeHTML(quiz.subject)}</span><span class="difficulty ${difficultyClass(quiz.difficulty)}">${escapeHTML(quiz.difficulty)}</span></div>
-    <h3>${escapeHTML(quiz.title)}</h3><p class="quiz-description">${escapeHTML(quiz.description || "A quick quiz made for curious minds.")}</p>
-    <div class="card-footer"><div class="creator"><span class="avatar" style="background:${isOwn ? "#e8a878" : "#739387"}">${escapeHTML(quiz.initials || "Y")}</span><span>${escapeHTML(quiz.author)}</span></div><div class="card-meta"><span>◷ ${quiz.questions.length} questions</span><span>♧ ${quiz.plays || 0}</span></div></div>
-    <div class="card-actions"><button class="play-card" data-play="${escapeHTML(quiz.id)}">${isOwn ? "Play your quiz" : "Play quiz"} <span>→</span></button><button class="share-button" data-share="${escapeHTML(quiz.id)}" aria-label="Share ${escapeHTML(quiz.title)}" title="Share quiz">↗</button><button class="save-button ${isSaved ? "saved" : ""}" data-save="${escapeHTML(quiz.id)}" aria-label="${isSaved ? "Remove saved quiz" : "Save quiz"}">${isSaved ? "♥" : "♡"}</button></div>
+    <div class="quiz-cover ${coverClass(quiz.subject)}">
+      <span class="cover-label">${escapeHTML(quiz.subject)}</span>
+      <span class="cover-mark">${escapeHTML(quiz.subject.slice(0, 1))}</span>
+    </div>
+    <div class="card-top">
+      <span class="subject-label">${escapeHTML(quiz.subject)}</span>
+      <span class="difficulty">${escapeHTML(quiz.difficulty)}</span>
+    </div>
+    <h3>${escapeHTML(quiz.title)}</h3>
+    <p>${escapeHTML(quiz.description || "")}</p>
+    <div class="card-actions">
+      <button class="play-card" data-play="${escapeHTML(quiz.id)}">Play quiz →</button>
+      ${isOwn ? `<button class="button button-secondary" data-edit-quiz="${escapeHTML(quiz.id)}">✏️ Edit</button>` : ""}
+      <button class="share-button" data-share="${escapeHTML(quiz.id)}">↗</button>
+      <button class="save-button" data-save="${escapeHTML(quiz.id)}">${isSaved ? "♥" : "♡"}</button>
+    </div>
   </article>`;
 }
 function renderHome() {
